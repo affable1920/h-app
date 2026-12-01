@@ -14,18 +14,44 @@ import { motion } from "motion/react";
 import { ToggledControl, type ToggledControlProps } from "./VideoControl";
 import { useEffect, useRef } from "react";
 import { useCall } from "../core/use-call";
-import { useLoaderData } from "react-router-dom";
-import type { AppointmentDetail } from "@/features/appointments/api/queries";
+import { useParams } from "react-router-dom";
+import { appointmentDetailOptions } from "@/features/appointments/api/queries";
 import { Stack } from "@/components/ui/Stack";
 import { useVideoControls } from "../core/use-video-controls";
 import { cn } from "@/utils/utils";
+import useAuthStore from "@/stores/auth-store";
+import type { Role } from "@/types/user";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import useModalStore from "@/stores/modal-store";
 
 export function Consultation() {
   const remoteVideoRef = useRef<HTMLVideoElement>(null);
   const localVideoRef = useRef<HTMLVideoElement>(null);
 
-  const { callState, ...elements } = useCall();
-  const detail = useLoaderData<AppointmentDetail>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const params = useParams<{ appointmentId: string }>();
+  const openModal = useModalStore((s) => s.openModal);
+
+  const { callState, ...elements } = useCall(function () {
+    timerRef.current = setTimeout(function () {
+      openModal("confirmation-modal", {
+        tagline: "Did the consultation take place ?",
+        onResolve() {
+          return;
+        },
+      });
+    }, 4000);
+  });
+
+  const role = useAuthStore((s) => s.role) as Role;
+
+  const { data: detail } = useSuspenseQuery(
+    appointmentDetailOptions({
+      role,
+      appointmentId: params.appointmentId!,
+    }),
+  );
 
   const localControls = useVideoControls();
   const { show: showRemoteControls, ...remoteControls } = useVideoControls();
@@ -34,6 +60,14 @@ export function Consultation() {
     detail.role === "doctor"
       ? detail.appointment.patient.username
       : detail.appointment.doctor.name;
+
+  useEffect(function () {
+    return function () {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(
     function () {

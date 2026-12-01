@@ -2,7 +2,7 @@ import { useContext, useEffect, useState } from "react";
 import { CallContext } from "../core/context";
 import type { CallSessionState } from "../contract/types";
 
-export function useCall() {
+export function useCall(onEnd?: () => void) {
   const [isMicMuted, setIsMicMuted] = useState(false);
   const [isSpeakerMuted, setIsSpeakerMuted] = useState(false);
   const [isCameraOn, setIsCameraOn] = useState(true);
@@ -22,13 +22,21 @@ export function useCall() {
         setCallState(ev.detail);
       }
 
+      if (onEnd) {
+        callSession.on("peer-hungup", onEnd);
+      }
+
       callSession.on("state-change", handleStateChange);
 
       return function () {
+        if (onEnd) {
+          callSession.off("state-change", onEnd);
+        }
+
         callSession.off("state-change", handleStateChange);
       };
     },
-    [callSession],
+    [callSession, onEnd],
   );
 
   function toggleMic() {

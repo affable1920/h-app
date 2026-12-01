@@ -15,7 +15,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
     function () {
       console.log("creating a (Call Session) app-level singleton...");
 
-      if (!user || !token) {
+      if (!token) {
         console.log(
           "Not authenticated, not creating the Call Session instance",
         );
@@ -30,8 +30,8 @@ export function CallProvider({ children }: { children: ReactNode }) {
           toast.info(
             "Call provider could not connect .. Error is logged below..",
           );
-          console.error(ev.detail);
 
+          console.error(ev.detail);
           return;
         }
 
@@ -47,7 +47,7 @@ export function CallProvider({ children }: { children: ReactNode }) {
       signalingClient.on("error", onError);
 
       const frame = requestAnimationFrame(function () {
-        setSession(new CallSession({ id: user.id, token }));
+        setSession(new CallSession({ id: user!.id, token }));
       });
 
       return function () {
@@ -56,16 +56,6 @@ export function CallProvider({ children }: { children: ReactNode }) {
       };
     },
     [user, token],
-  );
-
-  useEffect(
-    function () {
-      if (!session || !(user && token)) {
-        return;
-      }
-    },
-
-    [session, token, user],
   );
 
   return (

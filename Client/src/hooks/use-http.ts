@@ -20,7 +20,10 @@ back a new function. Calling them is NOT bound by Rules of Hooks.
 export function createQueryHook<TParams, TData, TError = APIError>(
   keyFn: (params?: TParams) => QueryKey,
   fetchFn: (params?: TParams) => Promise<TData>,
-  options?: Omit<UseQueryOptions<TData, TError>, "queryKey" | "queryFn">,
+  options?: Omit<
+    UseQueryOptions<NoInfer<TData>, TError>,
+    "queryKey" | "queryFn"
+  >,
 ) {
   // RENDER TIME: the returned function is the HOOK, The only hook-call
   // boundary in the chain.
@@ -36,9 +39,16 @@ export function createQueryHook<TParams, TData, TError = APIError>(
   };
 }
 
+export type MutationSubmissionOptions<
+  TData = unknown,
+  TVariables = unknown,
+  TError = APIError,
+  TContext = unknown,
+> = Omit<UseMutationOptions<TData, TError, TVariables, TContext>, "mutationFn">;
+
 export function createMutationHook<
   TData = unknown,
-  TVariables = void,
+  TVariables = unknown,
   TError = APIError,
   TContext = unknown,
 >(

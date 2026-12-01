@@ -3,6 +3,7 @@ import { PersonalProfileTab } from "@routes/DrProfile/PersonalProfileTab";
 import { PatientProfile } from "./PatientProfile/PatientProfile";
 import { DrProfile } from "./DrProfile/DrProfile";
 import { AppointmentViewPage } from "../AppointmentViewPage";
+import { loaderAppointment } from "@/routing/loaders";
 
 export const patientProfileRoute: RouteObject[] = [
   {
@@ -18,11 +19,18 @@ export const patientProfileRoute: RouteObject[] = [
           };
         },
       },
+      {
+        path: "activity",
+      },
+      {
+        path: "journey",
+      },
     ],
   },
   {
     path: "appointments/:appointmentId",
     element: <AppointmentViewPage role="patient" />,
+    loader: loaderAppointment,
   },
 ];
 
@@ -70,5 +78,6 @@ export const drProfileRoute: RouteObject[] = [
   {
     path: "appointments/:appointmentId",
     element: <AppointmentViewPage role="doctor" />,
+    loader: loaderAppointment,
   },
 ];

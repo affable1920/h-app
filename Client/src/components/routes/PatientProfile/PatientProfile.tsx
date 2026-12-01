@@ -10,10 +10,18 @@ const TABS = [
     label: "Appointments",
     route: "appointments",
   },
+  {
+    label: "Your Activity",
+    route: "activity",
+  },
+  {
+    label: "Care Journey",
+    route: "journey",
+  },
 ];
 
 export function PatientProfile() {
-  const { data: patient } = useFetchProfile<"patient">("patient");
+  const { data: patient } = useFetchProfile("patient");
 
   if (!patient) {
     return;
@@ -21,12 +29,15 @@ export function PatientProfile() {
 
   return (
     <PageLayout>
-      <div className="bg-layout/20 mb-4 border border-border/80 rounded-xl shadow-md shadow-black/60 p-4 md:p-6">
+      <div
+        className="bg-layout/20 mb-4 border border-border/80 rounded-xl shadow-md 
+      shadow-black/60 p-4 md:p-6"
+      >
         <Stack gap="sm" align="center">
           <Avatar
             name="image"
             initialSrc={null}
-            id="dr-profile"
+            id="patient-profile"
             onSave={function () {}}
             alt={patient.username}
           />

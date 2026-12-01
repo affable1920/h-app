@@ -1,30 +1,53 @@
-import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
+import {
+  isRouteErrorResponse,
+  useNavigate,
+  useRouteError,
+} from "react-router-dom";
 import { PageLayout } from "./routes/PageLayout";
+import Button from "./lib/button/Button";
 
-const ErrorBoundary = () => {
+function ErrorBoundary() {
   const ex = useRouteError();
-
-  const msg = isRouteErrorResponse(ex)
-    ? "404, Invalid url, The url you entered does not exist !"
-    : "An unexected error occurred, Please try again later or contact support if the issue persists";
+  const navigate = useNavigate();
 
   return (
     <PageLayout>
-      <div
-        className="flex flex-col justify-center gap-4 font-bold text-2xl p-12 px-6 items-center justify-cenetr
-      text-center"
-      >
-        <h1 className="label text-error-dark">{msg}</h1>
-        <Link
-          className="underline underline-offset-4 text-sm rounded-md p-2 hover:bg-input
-          hover:text-white transition-colors duration-200"
-          to="/"
-        >
-          Back to home
-        </Link>
-      </div>
+      <section className="p-8 py-6">
+        {isRouteErrorResponse(ex) ? (
+          <div className="space-y-4">
+            <div>
+              <h2 className="text-lg ">
+                <em>
+                  {ex.status} - {ex.statusText}
+                </em>
+              </h2>
+              {ex.status === 403 && (
+                <p className="text-base text-text-normal">
+                  <strong>
+                    <em>You are not authorized to access this resource ..</em>
+                  </strong>
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 grow [&_button]:italic">
+              <Button
+                size="xs"
+                color="white"
+                onClick={function () {
+                  navigate("/app");
+                }}
+              >
+                Home Page
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div></div>
+        )}
+      </section>
     </PageLayout>
   );
-};
+}
 
 export default ErrorBoundary;

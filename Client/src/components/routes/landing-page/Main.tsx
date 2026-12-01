@@ -119,7 +119,7 @@ const features = [
 export function LandingPageMain() {
   return (
     <section className="space-y-24 md:space-y-32 px-8 py-6 pt-12">
-      <section className="pt-24">
+      <section className="pt-20">
         <section
           className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 
           gap-14 items-stretch"
@@ -136,10 +136,7 @@ export function LandingPageMain() {
             className="order-2 rounded-md overflow-hidden shadow-md shadow-black/40 md:items-start 
               bg-layout flex-1"
           >
-            <div
-              className="h-8 bg-accent flex gap-2.5 justify-end items-center px-4 
-            [&_span]:cursor-pointer [&_span]:active:scale-75 [&_span]:transition-transform"
-            >
+            <div className="h-8 flex gap-2.5 justify-end items-center px-4 [&_span]:cursor-pointer">
               <span className="size-2.5 bg-green-500 rounded-full shadow-sm" />
               <span className="size-2.5 bg-yellow-500 rounded-full shadow-sm" />
               <span className="size-2.5 bg-red-500 rounded-full shadow-sm" />
@@ -157,18 +154,18 @@ export function LandingPageMain() {
                     </div>
 
                     <span className="inline-flex flex-col">
-                      <h1 className="text-sm">Dr. X</h1>
+                      <h1 className="text-sm">Dr. XY</h1>
                       <p className="font-semibold text-text-normal">
                         Cardiology
                       </p>
                     </span>
                   </div>
 
-                  <div className="text-sm flex items-center bg-green-600 rounded-lg p-1.5 px-4 gap-2">
+                  <div className="text-sm flex items-center bg-stone-400 rounded-lg p-1.5 px-4 gap-2">
                     <span className="inline-flex w-2 h-2 rounded-full bg-background">
-                      <span className="inline-flex w-2 h-2 rounded-full bg-background animate-ping" />
+                      <span className="inline-flex w-1.5 h-1.5 rounded-full bg-background animate-ping" />
                     </span>
-                    <h2 className="text-xs text-text">Available right now</h2>
+                    <h2 className="text-xs text-drk">Available right now</h2>
                   </div>
                 </div>
               </div>
@@ -220,7 +217,7 @@ export function LandingPageMain() {
                 </h1>
               </motion.div>
 
-              <p className="first-letter:capitalize font-bold leading-tight">
+              <p className="first-letter:capitalize font-bold leading-[1.26]">
                 Verified specialists across Kashmir. <br />
                 Book, consult, and take charge of your health without leaving
                 the comfort of your home.

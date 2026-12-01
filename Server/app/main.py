@@ -1,31 +1,53 @@
+import asyncio
+import json
 import logging
-from uuid import uuid4
 
-from starlette.exceptions import HTTPException
-from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
-from contextlib import asynccontextmanager
+from uuid import uuid4
 from pathlib import Path
 
-from app.features.calling import websocket
-from app.routes import patients
-from app.core.exceptions import AppException
-from app.routes import schedules
-from app.scripts.openapi_spec import generate_openapi_spec
-from app.features.chatbot import chat
-from app.core.config import settings
-from app.routes import auth, doctors, bookings, clinics
+from fastapi.responses import StreamingResponse
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 
+from starlette.exceptions import HTTPException
+from contextlib import asynccontextmanager
+from apscheduler.schedulers.asyncio import AsyncIOScheduler
+
+
+from app.core.config import settings
+from app.core.exceptions import AppException
 from app.core.exception_handlers import (
     application_error_handler,
     http_exception_handler,
     unhandled_error_handler,
     validation_error_handler
 )
+from app.core.event_source import (
+    get_event_user,
+    mark_appointments,
+    subscribers
+)
+
+from app.routes import (
+    auth,
+    doctors,
+    bookings
+)
+from app.routes import (
+    clinics,
+    reviews,
+    patients,
+    schedules
+)
+
+from app.features.calling import websocket
+from app.features.chatbot import chat
+from app.scripts.openapi_spec import generate_openapi_spec
 
 
 logger = logging.getLogger(__name__)
+scheduler = AsyncIOScheduler()
 
 # ======================== App Configuration ========================== #
 
@@ -34,10 +56,16 @@ logger = logging.getLogger(__name__)
 async def root(app: FastAPI):
     logger.info("Starting up ...\n")
 
+    await mark_appointments()
+
+    scheduler.add_job(mark_appointments, "interval", minutes=10)
+    scheduler.start()
+
     app.openapi_schema = generate_openapi_spec(app=app)
 
     yield
 
+    scheduler.shutdown(wait=False)
     logger.info("Shutting down ...\n")
 
 
@@ -47,6 +75,32 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+
+@app.get("/auth/events")
+async def events(
+    user_id=Depends(get_event_user)
+):
+    q = asyncio.Queue()
+    subscribers.setdefault(user_id, set()).add(q)
+
+    async def stream():
+        try:
+            # while the event stream is open
+            while True:
+                try:
+                    event = await asyncio.wait_for(q.get(), timeout=15)
+                    yield f"data: {json.dumps(event)}" + "\n\n"
+
+                except asyncio.TimeoutError:
+                    yield ": keepalive\n\n"  # keep proxies from closing the ev source
+
+        finally:
+            # event stream closed on user disconnect
+            subscribers[user_id].discard(q)
+
+    return StreamingResponse(stream(), media_type="text/event-stream")
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -71,6 +125,7 @@ def register_routes(app):
     app.include_router(chat.router)
     app.include_router(schedules.router)
     app.include_router(patients.router)
+    app.include_router(reviews.router)
 
     app.add_websocket_route("/ws", websocket.websocket_route)
 
@@ -108,7 +163,7 @@ async def request_id_middleware(
     )
 
     response = await call_next(request)
-    response.headers["X-Request-ID"] = request.state.request_id
+    response.headers["x-request-id"] = request.state.request_id
     return response
 
 
@@ -161,4 +216,5 @@ if __name__ == "__main__":
     uvicorn.run(
         app="app.main:app", port=8000, host="0.0.0.0", reload=True,
         ssl_keyfile=get_ssl_key(), ssl_certfile=get_ssl_cert(),
+        timeout_graceful_shutdown=1
     )

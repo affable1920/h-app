@@ -17,7 +17,6 @@ import {
   type LucideIcon,
   MapPinCheckIcon,
   Mail,
-  Phone,
   Hospital,
 } from "lucide-react";
 import { PageLayout } from "./routes/PageLayout";
@@ -25,17 +24,16 @@ import Button from "./lib/button/Button";
 import { cn } from "@/utils/utils";
 import useAuthStore from "@/stores/auth-store";
 import {
-  useAppointmentDetail,
+  appointmentDetailOptions,
   type AppointmentDetail,
 } from "@/features/appointments/api/queries";
 import type { components } from "@/types/api";
 import type { Role } from "@/types/user";
 import { fromISO } from "@/domain/scheduling/utils";
-import { useCall } from "@/features/call/core/use-call";
-import { useAppointmentCompletion } from "@/features/appointments/api/mutations";
-import type { APIError } from "@/types/http";
-import { toast } from "sonner";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import useModalStore from "@/stores/modal-store";
+import { useCreateReview } from "@/hooks/use-review";
+import Ratings from "./Ratings";
 
 type AppointmentStatus = components["schemas"]["AppointmentStatus"];
 
@@ -76,7 +74,12 @@ export function AppointmentViewPage({ role }: { role: Role }) {
   const participantId = useAuthStore((state) => state.user?.id);
 
   const { data, isPending, isError, error, refetch, isFetching } =
-    useAppointmentDetail(role, participantId, appointmentId!);
+    useSuspenseQuery(
+      appointmentDetailOptions({
+        role,
+        appointmentId: appointmentId!,
+      }),
+    );
 
   const backTo = `/app/workspace/${role}/appointments`;
 
@@ -144,11 +147,12 @@ export function AppointmentViewPage({ role }: { role: Role }) {
 
 function AppointmentOverview({
   detail,
-  participantId,
 }: {
   detail: AppointmentDetail;
   participantId?: string;
 }) {
+  const openModal = useModalStore((s) => s.openModal);
+  const { mutateAsync: createReview } = useCreateReview();
   const { appointment, role } = detail;
 
   const scheduled = fromISO(appointment.scheduledDate).toLocal();
@@ -178,48 +182,6 @@ function AppointmentOverview({
           : "Not specified";
 
   const hasReason = Boolean(appointment.careJourney?.reasonForVisit?.trim());
-
-  const elements = useCall();
-  const peerId = doctor ? doctor.id : patient ? patient.id : null;
-
-  const openModal = useModalStore((s) => s.openModal);
-  const { mutateAsync: markComplete, isPending } = useAppointmentCompletion();
-
-  async function markAsComplete() {
-    if (!participantId) {
-      return;
-    }
-
-    try {
-      await new Promise<void>(function (resolve, reject) {
-        openModal("confirmation-modal", {
-          tagline: "Did this consultation take place ?",
-          onResolve() {
-            resolve();
-          },
-          onReject() {
-            reject();
-          },
-        });
-      });
-    } catch {
-      return;
-    }
-
-    try {
-      await markComplete({
-        appointmentId: appointment.id,
-        doctorId: participantId,
-      });
-
-      toast.success("Appointment marked as complete successfully!");
-    } catch (ex) {
-      const error = ex as APIError;
-      toast.error(error.code, {
-        description: error.message,
-      });
-    }
-  }
 
   return (
     <article aria-labelledby="appointment-title" className="space-y-6">
@@ -255,16 +217,6 @@ function AppointmentOverview({
             )}
             {status.label}
           </span>
-          {role === "doctor" && appointment.status === "active" && (
-            <Button
-              onClick={markAsComplete}
-              color="indicator"
-              loading={isPending}
-              size="xs"
-            >
-              Mark complete
-            </Button>
-          )}
         </div>
       </header>
 
@@ -345,13 +297,14 @@ function AppointmentOverview({
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div className="space-y-6">
+          {/* participant details section */}
           <section
             aria-labelledby="participant-title"
-            className={cn(sectionStyle, "p-6 sm:p-7")}
+            className={cn(sectionStyle, "p-6 py-5 sm:p-7")}
           >
             <h2
               id="participant-title"
-              className="mb-5 flex items-center gap-2 text-[14px]"
+              className="flex items-center gap-2 text-[14px] mb-5"
             >
               {role === "patient" ? (
                 <Stethoscope
@@ -368,11 +321,13 @@ function AppointmentOverview({
               )}
               {role === "patient" ? "Your doctor" : "Your patient"}
             </h2>
-            <article className="flex items-end justify-between border-b border-border-strong pb-5">
-              <div className="flex items-end gap-4">
+
+            <article className="space-y-4">
+              <div className="flex items-center gap-4">
                 <span
                   aria-hidden="true"
-                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 text-xl font-bold text-violet-200"
+                  className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-brand/20 bg-brand/10 
+                  text-xl font-bold text-violet-200"
                 >
                   {initial}
                 </span>
@@ -397,31 +352,61 @@ function AppointmentOverview({
                   </p>
                 </div>
               </div>
-              <article className="flex items-end justify-end">
-                {appointment.status === "active" && (
-                  <Button
-                    size="xs"
-                    bg={true}
-                    color="secondary"
-                    variant="icon"
-                    data-tooltip="consult right now"
-                    className="justify-self-end"
-                    onClick={function () {
-                      if (!peerId) {
-                        return;
-                      }
-
-                      elements.initiate(peerId, appointment.id);
-                    }}
-                  >
-                    <Phone />
-                  </Button>
-                )}
-              </article>
+              {appointment.status === "completed" && doctor && (
+                <div className="flex items-end justify-end text-sm">
+                  {appointment.review ? (
+                    <div>
+                      <button
+                        className="appearance-none cursor-pointer"
+                        onClick={function () {
+                          openModal("review-modal", {
+                            subject: "Doctor",
+                            subjectName: doctor.name,
+                            readOnly: true,
+                            initialRating: appointment.review?.rating,
+                            initialComment:
+                              appointment.review?.comment ?? undefined,
+                          });
+                        }}
+                      >
+                        <Ratings value={appointment.review.rating} />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      onClick={function () {
+                        openModal("review-modal", {
+                          subject: "Doctor",
+                          subjectName: doctor.name,
+                          onSubmit(review, options) {
+                            createReview(
+                              {
+                                entityId: doctor.id,
+                                entity: "DOCTOR",
+                                appointmentId: appointment.id,
+                                ...review,
+                              },
+                              { ...options },
+                            );
+                          },
+                        });
+                      }}
+                      className="flex items-center gap-1 text-violet-200 
+                  hover:text-violet-300 cursor-pointer transition-colors duration-200"
+                    >
+                      Rate your experience with the Doctor
+                      <ArrowUpRight size={12} aria-hidden={"true"} />
+                    </button>
+                  )}
+                </div>
+              )}
             </article>
             {doctor && (
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border-strong pt-4 text-sm">
-                <span className="text-text-secondary">
+              <div
+                className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t 
+                border-border-strong pt-3 text-sm"
+              >
+                <span className="text-text-secondary font-semibold">
                   {doctor.experience}{" "}
                   {doctor.experience === 1 ? "year" : "years"} of experience
                 </span>

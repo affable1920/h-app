@@ -8,6 +8,7 @@ import type { Clinic, Slot } from "@/types/schedules";
 import type { DoctorHttpMinimal } from "@/types/doctors";
 import type { ReactNode } from "react";
 import InformationModal from "./InformationModal";
+import ReviewModal, { type ReviewModalProps } from "./ReviewModal";
 import { DoctorFilterPanel } from "../DoctorsFilterPanel";
 import { ClinicFilterPanel } from "../ClinicsFilterPanel";
 
@@ -48,6 +49,7 @@ export type MapperProps = {
   "information-modal": {
     children: ReactNode;
   };
+  "review-modal": ReviewModalProps;
 };
 
 export type Modal = keyof MapperProps;
@@ -95,6 +97,11 @@ const MODAL_MAPPINGS: Record<Modal, ModalPayload> = {
     label: "choose an option",
   },
   "information-modal": { element: InformationModal, label: "information" },
+  "review-modal": {
+    element: ReviewModal,
+    title: "Leave a review",
+    label: "Leave a review",
+  },
 };
 
 export default MODAL_MAPPINGS;

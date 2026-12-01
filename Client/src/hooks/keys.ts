@@ -1,8 +1,10 @@
 import type { operations } from "@/types/api";
-import type { PaginationParams } from "@/types/doctors";
+import type { PaginationParams } from "@/types/pagination";
 
 export type DoctorFilters = operations["get_doctors"]["parameters"]["query"];
 export type ClinicFilters = operations["get_clinics"]["parameters"]["query"];
+
+type DoctorRelation = "clinics" | "appointments" | "schedules";
 
 export const doctorKeys = {
   all: ["doctors"] as const, // all entities - no pagination, filtering or sorting
@@ -10,10 +12,15 @@ export const doctorKeys = {
   details: (id: string) => [...doctorKeys.all, id] as const,
   auth: ["auth", "me"], // doctor profile
   relations: (
-    rel: string,
+    relationName: DoctorRelation,
     filters?: PaginationParams, // doctor's relationships with basic pagination
-  ) => (filters ? (["me", rel, filters] as const) : (["me", rel] as const)),
-  relation: (rel: string, id: string) => [...doctorKeys.relations(rel), id], // a single doctor relationship record
+  ) =>
+    filters
+      ? ([...doctorKeys.auth, relationName, filters] as const)
+      : ([...doctorKeys.auth, relationName] as const),
+  relation: (relationName: DoctorRelation, relationId: string) =>
+    // a single doctor relationship record
+    [...doctorKeys.relations(relationName), relationId],
 };
 
 export const clinicKeys = {

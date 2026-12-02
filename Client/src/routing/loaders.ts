@@ -1,5 +1,3 @@
-import queryClient from "@/core/query-client";
-import type { LoaderFunctionArgs } from "react-router-dom";
 import {
   doctorOptions,
   getDoctorsOptions,
@@ -7,28 +5,38 @@ import {
 } from "@/hooks/use-doctors";
 import useAuthStore from "@/stores/auth-store";
 import { appointmentDetailOptions } from "@/features/appointments/api/queries";
+import { createLoader } from "@/core/create-loader";
 
-export async function loaderDoctor({ params }: LoaderFunctionArgs) {
+export const loaderDoctor = createLoader(async function (
+  { params },
+  queryClient,
+) {
   await queryClient.ensureQueryData(doctorOptions(params.id!));
   return null;
-}
+});
 
-export async function loaderDoctors({ request }: LoaderFunctionArgs) {
-  const { searchParams: sp } = new URL(request.url);
+export const loaderDoctors = createLoader(async function (
+  { request },
+  queryClient,
+) {
+  const { searchParams } = new URL(request.url);
   return await queryClient.ensureQueryData(
-    getDoctorsOptions(parseDoctorParams(sp)),
+    getDoctorsOptions(parseDoctorParams(searchParams)),
   );
-}
+});
 
-export async function loaderAppointment({ params }: LoaderFunctionArgs) {
+export const loaderAppointment = createLoader(async function (
+  { params },
+  queryClient,
+) {
   const { role } = useAuthStore.getState();
 
   if (!role) {
-    throw new Error("User not authenticated ..");
+    throw new Error("You need to be authorized to access this route ..");
   }
 
   if (!params.appointmentId) {
-    throw new Error("No appointment ID in route params");
+    throw new Error("No appointment ID found in route params ..!");
   }
 
   await queryClient.ensureQueryData(
@@ -39,4 +47,4 @@ export async function loaderAppointment({ params }: LoaderFunctionArgs) {
   );
 
   return null;
-}
+});

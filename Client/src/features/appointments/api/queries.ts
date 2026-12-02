@@ -14,27 +14,21 @@ export type AppointmentDetail =
 const doctorApi = new APIClient("/doctors/me/appointments");
 const patientApi = new APIClient("/patients/me/appointments");
 
-export function useAppointmentDetail(
-  role: Role,
-  participantId: string | undefined,
-  appointmentId: string,
-) {
+export function useAppointmentDetail(role: Role, appointmentId: string) {
   return useQuery<AppointmentDetail, APIError>(
-    appointmentDetailOptions({ role, participantId, appointmentId }),
+    appointmentDetailOptions({ role, appointmentId }),
   );
 }
 
 export function appointmentDetailOptions({
   role,
-  participantId,
   appointmentId,
 }: {
   role: Role;
-  participantId: string | undefined;
   appointmentId: string;
 }) {
   return queryOptions<AppointmentDetail, APIError, AppointmentDetail>({
-    queryKey: ["appointments", "detail", role, participantId, appointmentId],
+    queryKey: ["auth", "me", "appointments", appointmentId],
     queryFn: async function () {
       if (!appointmentId) {
         throw new Error("An appointment ID is required.");

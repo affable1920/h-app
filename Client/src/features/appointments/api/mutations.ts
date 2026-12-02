@@ -5,11 +5,8 @@ import type { AppointmentDoctorResponse } from "@/types/appointment";
 
 const api = new APIClient("/doctors/me/appointments");
 
-export const useAppointmentCompletion = createMutationHook<
-  { doctorId: string; appointmentId: string },
-  AppointmentDoctorResponse
->(
-  (vars) =>
+export const useAppointmentCompletion = createMutationHook(
+  (vars: { doctorId: string; appointmentId: string }) =>
     api
       .post<
         AppointmentDoctorResponse,

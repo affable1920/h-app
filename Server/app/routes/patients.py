@@ -3,11 +3,15 @@ from uuid import UUID
 from fastapi import APIRouter
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
+import sqlalchemy as sa
 
+
+from app.core.exceptions import EntityNotFoundException
+from app.schemas.review import ReviewResponse
 from app.services.AppointmentService import AppointmentService
 from app.services.PatientService import PatientService
 from app.features.auth.dependencies import require_patient
-from app.database.models import Patient
+from app.database.models import Patient, Review
 from app.schemas.appointment import AppointmentFilters, AppointmentPatientResponse
 from app.schemas.pagination import PaginatedResponse, PaginationParams, SortParams
 from app.database.entry_async import get_db
@@ -60,4 +64,22 @@ async def get_appointment_for_patient(
         participant=patient,
     )
 
-    return appointment
+    if appointment is None:
+        raise EntityNotFoundException(
+            "appointment",
+            identifier=appointment_id
+        )
+
+    response = AppointmentPatientResponse.model_validate(appointment)
+
+    stmt = (
+        sa.select(Review)
+        .where(Review.appointment_id == appointment.id)
+    )
+
+    review = await session.scalar(stmt)
+
+    if review:
+        response.review = ReviewResponse.model_validate(review)
+
+    return response

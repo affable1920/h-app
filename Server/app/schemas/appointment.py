@@ -4,6 +4,7 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.schemas.review import ReviewResponse
 from app.schemas.base import ApiSchema, EntityResponse, StrictRequest
 from app.schemas.clinic import ClinicHttpMinimal
 from app.schemas.doctor import DoctorHttpMinimal
@@ -33,12 +34,14 @@ class AppointmentPatientResponse(AppointmentConfirmation):
     slot: Slot
     clinic: ClinicHttpMinimal
     doctor: DoctorHttpMinimal
+    review: ReviewResponse | None = None
 
 
 class AppointmentDoctorResponse(AppointmentConfirmation):
     slot: Slot
     clinic: ClinicHttpMinimal
     patient: UserResponse
+    review: ReviewResponse | None = None
 
 
 class AppointmentFilters(ApiSchema):

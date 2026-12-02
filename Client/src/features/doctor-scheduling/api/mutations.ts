@@ -8,13 +8,10 @@ import { type ScheduleCreate } from "@/features/doctor-scheduling/contract/creat
 
 const api = new APIClient("/schedules");
 
-export const useCreateSchedule = createMutationHook<
-  { payload: ScheduleCreate; doctorId: string },
-  ScheduleCreateResponse
->(
-  ({ payload }) =>
+export const useCreateSchedule = createMutationHook(
+  ({ payload }: { payload: ScheduleCreate; doctorId: string }) =>
     api
-      .post<ScheduleCreateResponse, ScheduleCreate>(undefined, payload)
+      .post<ScheduleCreateResponse, ScheduleCreate>("", payload)
       .then((res) => res.data),
   (vars) => [doctorScheduleKeys.all, doctorKeys.details(vars.doctorId)],
 );

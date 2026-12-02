@@ -7,11 +7,8 @@ const api = new APIClient("/doctors");
 
 type DoctorClinic = GetDoctorClinicsResponse["entities"][number];
 
-export const useAssociateDoctorClinic = createMutationHook<
-  { clinicId: string },
-  DoctorClinic
->(
-  (vars) =>
+export const useAssociateDoctorClinic = createMutationHook(
+  (vars: { clinicId: string }) =>
     api
       .put(`me/clinics/${vars.clinicId}`, undefined)
       .then((res) => res.data as DoctorClinic),

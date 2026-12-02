@@ -3,7 +3,7 @@ import { loaderAppointment, loaderDoctor } from "./loaders";
 
 // feature-components
 import { CallProvider } from "@features/call/components/CallProvider";
-import { Consultation } from "@/features/call/components/Consultation";
+import { Consultation } from "@features/call/components/Consultation";
 
 // routes
 import { DoctorDetails } from "@routes/DoctorDetails";
@@ -39,12 +39,7 @@ import {
 
 export const router = createBrowserRouter([
   {
-    element: (
-      <CallProvider>
-        <App />
-      </CallProvider>
-    ),
-    errorElement: <ErrorBoundary />,
+    element: <App />,
     children: [
       {
         index: true,
@@ -77,8 +72,14 @@ export const router = createBrowserRouter([
       },
       {
         path: "app",
-        Component: Layout,
+        middleware: [sessionMiddleware],
+        errorElement: <ErrorBoundary />,
         HydrateFallback,
+        element: (
+          <CallProvider>
+            <Layout />
+          </CallProvider>
+        ),
         children: [
           {
             path: "consultation/:appointmentId",

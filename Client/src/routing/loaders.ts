@@ -21,9 +21,9 @@ export async function loaderDoctors({ request }: LoaderFunctionArgs) {
 }
 
 export async function loaderAppointment({ params }: LoaderFunctionArgs) {
-  const { user, role } = useAuthStore.getState();
+  const { role } = useAuthStore.getState();
 
-  if (!(user && role)) {
+  if (!role) {
     throw new Error("User not authenticated ..");
   }
 
@@ -34,7 +34,6 @@ export async function loaderAppointment({ params }: LoaderFunctionArgs) {
   await queryClient.ensureQueryData(
     appointmentDetailOptions({
       role,
-      participantId: user.id,
       appointmentId: params.appointmentId,
     }),
   );

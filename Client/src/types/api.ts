@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/auth/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Events */
+        get: operations["events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/register/patient": {
         parameters: {
             query?: never;
@@ -550,6 +567,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Review */
+        post: operations["create_review"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/ping": {
         parameters: {
             query?: never;
@@ -615,6 +649,7 @@ export interface components {
             slot: components["schemas"]["Slot"];
             clinic: components["schemas"]["ClinicHttpMinimal"];
             patient: components["schemas"]["UserResponse"];
+            review?: components["schemas"]["ReviewResponse"] | null;
         };
         /** AppointmentPatientResponse */
         AppointmentPatientResponse: {
@@ -639,6 +674,7 @@ export interface components {
             slot: components["schemas"]["Slot"];
             clinic: components["schemas"]["ClinicHttpMinimal"];
             doctor: components["schemas"]["DoctorHttpMinimal"];
+            review?: components["schemas"]["ReviewResponse"] | null;
         };
         /**
          * AppointmentStatus
@@ -725,6 +761,21 @@ export interface components {
             readonly rating: number;
             /** Reviewcount */
             readonly reviewCount: number;
+        };
+        /** CreateReview */
+        CreateReview: {
+            /**
+             * Entityid
+             * Format: uuid
+             */
+            entityId: string;
+            entity: components["schemas"]["ReviewableEntity"];
+            /** Appointmentid */
+            appointmentId?: string | null;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
         };
         /** CreateSchedule */
         CreateSchedule: {
@@ -1174,6 +1225,37 @@ export interface components {
             /** Confirmpassword */
             confirmPassword: string;
         };
+        /** ReviewResponse */
+        ReviewResponse: {
+            /**
+             * Entityid
+             * Format: uuid
+             */
+            entityId: string;
+            entity: components["schemas"]["ReviewableEntity"];
+            /** Appointmentid */
+            appointmentId?: string | null;
+            /** Rating */
+            rating: number;
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description The unique identifier of the record.
+             */
+            id: string;
+            /**
+             * Patientid
+             * Format: uuid
+             */
+            patientId: string;
+        };
+        /**
+         * ReviewableEntity
+         * @enum {string}
+         */
+        ReviewableEntity: "DOCTOR" | "CLINIC";
         /**
          * Role
          * @enum {string}
@@ -1327,6 +1409,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    events: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: {
+                refresh_token?: string | null;
+            };
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     register_patient: {
         parameters: {
             query?: never;
@@ -2364,6 +2477,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AppointmentPatientResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

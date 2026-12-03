@@ -3,7 +3,7 @@ import { PersonalProfileTab } from "@routes/DrProfile/PersonalProfileTab";
 import { PatientProfile } from "./PatientProfile/PatientProfile";
 import { DrProfile } from "./DrProfile/DrProfile";
 import { AppointmentViewPage } from "../AppointmentViewPage";
-import { loaderAppointment } from "@/routing/loaders";
+import { loaderAppointment, loaderSchedule } from "@/routing/loaders";
 
 export const patientProfileRoute: RouteObject[] = [
   {
@@ -79,5 +79,17 @@ export const drProfileRoute: RouteObject[] = [
     path: "appointments/:appointmentId",
     element: <AppointmentViewPage role="doctor" />,
     loader: loaderAppointment,
+  },
+  {
+    path: "schedules/:scheduleId",
+    async lazy() {
+      const { SchedulePreviewPage } =
+        await import("@routes/DrProfile/SchedulePreviewPage");
+
+      return {
+        Component: SchedulePreviewPage,
+      };
+    },
+    loader: loaderSchedule,
   },
 ];

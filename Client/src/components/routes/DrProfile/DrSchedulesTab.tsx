@@ -7,35 +7,60 @@ import Spinner from "@/components/ui/Spinner";
 import { Stack } from "@/components/ui/Stack";
 import { useGetDoctorSchedules } from "@/features/doctor-scheduling/api/queries";
 import useModalStore from "@/stores/modal-store";
-import { Plus, SlidersHorizontal } from "lucide-react";
-import { useOutletContext } from "react-router-dom";
+import { ArrowUpAZ, Plus, SlidersHorizontal } from "lucide-react";
+import { useOutletContext, useSearchParams } from "react-router-dom";
 import type { DoctorProfile } from "@/types/doctors";
+import {
+  countActive,
+  readDefaults,
+  writeFilter,
+} from "@/domain/querying/filtering";
 
 export function DrSchedulesTab() {
   const doctor = useOutletContext<DoctorProfile>();
   const openModal = useModalStore((s) => s.openModal);
 
-  const { data: { entities: schedules = [] } = {}, isPending } =
-    useGetDoctorSchedules();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  if (isPending) {
-    return <Spinner />;
+  const filters = readDefaults(searchParams, {
+    page: true,
+    searchQuery: true,
+  });
+
+  const activeFilterCount = countActive(searchParams, {});
+
+  const { data: { entities: schedules = [], hasNext } = {}, isPending } =
+    useGetDoctorSchedules({ ...filters, pageSize: 4 });
+
+  function handleSearch(sq: string) {
+    setSearchParams(writeFilter(searchParams, "searchQuery", sq));
+  }
+
+  function handleClearSearch() {
+    setSearchParams(writeFilter(searchParams, "searchQuery", null));
   }
 
   return (
     <DirectoryLayout>
       <DirectoryLayout.Header className="justify-between">
-        <Button disabled={!schedules.length} variant="icon" bg={true}>
-          <SlidersHorizontal />
-        </Button>
+        <Stack align="center">
+          <Button disabled={schedules.length === 0} variant="icon" bg={true}>
+            <SlidersHorizontal />
+          </Button>
+          <Button disabled={schedules.length === 0} variant="icon" bg={true}>
+            <ArrowUpAZ />
+          </Button>
+        </Stack>
 
         <Stack>
           <SearchBar
-            id="doctor-schedules-search"
-            aria-label="search schedules"
+            id="schedules-search"
+            aria-label="search for schedules"
             size="xs"
-            value=""
-            disabled={!schedules.length}
+            value={filters.searchQuery ?? ""}
+            onChange={handleSearch}
+            clearable={true}
+            onClear={handleClearSearch}
             placeholder="Search for schedules ..."
           />
           <Button
@@ -55,32 +80,34 @@ export function DrSchedulesTab() {
       </DirectoryLayout.Header>
 
       <DirectoryLayout.Content>
-        <Stack gap="sm" orientation="V" md={{ orientation: "H", gap: "md" }}>
-          {schedules.length === 0 ? (
-            <p className="text-center text-md leading-[1.4] text-text-normal">
-              You currently have no{" "}
-              <em>
-                <strong>schedules</strong>
-              </em>
-              . Create one by clicking the plus button above.
-            </p>
-          ) : (
-            schedules.map(function (s) {
-              return <DrScheduleCard key={s.id} doctor={doctor} schedule={s} />;
-            })
-          )}
-        </Stack>
+        {isPending ? (
+          <Spinner />
+        ) : (
+          <Stack gap="sm" orientation="V" md={{ orientation: "H", gap: "md" }}>
+            {schedules.length === 0 ? (
+              <p className="text-center text-md leading-[1.4] text-text-normal">
+                {activeFilterCount > 0
+                  ? "No schedules match your query."
+                  : "You currently have no schedules. Create one by clicking the plus button above."}
+              </p>
+            ) : (
+              schedules.map(function (s) {
+                return (
+                  <DrScheduleCard key={s.id} doctor={doctor} schedule={s} />
+                );
+              })
+            )}
+          </Stack>
+        )}
       </DirectoryLayout.Content>
 
-      {schedules.length > 10 && (
-        <DirectoryLayout.Footer>
-          <Pagination
-            hasNext={true}
-            currentPage={1}
-            onPageChange={function () {}}
-          />
-        </DirectoryLayout.Footer>
-      )}
+      <DirectoryLayout.Footer>
+        <Pagination
+          hasNext={hasNext ?? false}
+          currentPage={filters.page}
+          onPageChange={function () {}}
+        />
+      </DirectoryLayout.Footer>
     </DirectoryLayout>
   );
 }

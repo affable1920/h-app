@@ -32,6 +32,7 @@ class ScheduleService:
         cls,
         doctor_id: UUID,
         session: AsyncSession,
+        search_query: str | None = None,
         pagination_params: PaginationParams | None = None
     ):
         return await QueryService.get_all(
@@ -44,6 +45,13 @@ class ScheduleService:
             ordering_clauses=[
                 Schedule.is_active.desc(),
             ],
+            where_clauses=(
+                [
+                    Schedule.clinic.has(
+                        Clinic.name.icontains(search_query.lower())
+                    )
+                ] if search_query is not None else []
+            ),
             pagination=pagination_params,
             loaders=[
                 selectinload(Schedule.slots),

@@ -4,7 +4,6 @@ from uuid import UUID
 from fastapi import Body, Depends, APIRouter, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.services.SchedulingService import ScheduleService
 from app.services.AppointmentService import AppointmentService
 from app.database.models import Doctor
 from app.features.auth.dependencies import require_doctor
@@ -17,7 +16,6 @@ from app.schemas.pagination import (
     PaginationParams,
     SortParams,
 )
-from app.schemas.schedule import DoctorScheduleResponse
 from app.database.entry_async import get_db
 from app.services.DrService import DoctorService
 
@@ -124,28 +122,6 @@ async def get_doctor_appointment(
         session=session,
         appointment_id=appointment_id,
         participant=doctor
-    )
-
-
-@router.get(
-    "/me/schedules",
-    response_model=PaginatedResponse[DoctorScheduleResponse]
-)
-async def get_doctor_schedules(
-    doctor: Doctor = Depends(require_doctor),
-    session: AsyncSession = Depends(get_db),
-    pagination_params: PaginationParams = Depends()
-):
-    count, objs = await ScheduleService.get_schedules_for_doctor(
-        session=session,
-        doctor_id=doctor.id,
-        pagination_params=pagination_params
-    )
-
-    return DoctorService.create_paginated_response(
-        objs,
-        count,
-        pagination_params
     )
 
 

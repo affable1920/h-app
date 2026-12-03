@@ -1,9 +1,11 @@
 import logging
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.schemas.pagination import PaginatedResponse, PaginationParams
+from app.services.DrService import DoctorService
 from app.core.exceptions import ScheduleHasAppointments
 from app.features.auth.dependencies import require_doctor
 from app.services.SchedulingService import ScheduleService
@@ -14,6 +16,7 @@ from app.database.entry_async import get_db
 from app.schemas.schedule import (
     CreateSchedule,
     DoctorScheduleResponse,
+    Schedule,
     ScheduleActivationUpdate
 )
 
@@ -25,6 +28,46 @@ router = APIRouter(
     tags=["schedules"],
     dependencies=[Depends(require_doctor)]
 )
+
+
+@router.get(
+    "",
+    response_model=PaginatedResponse[DoctorScheduleResponse]
+)
+async def get_doctor_schedules(
+    doctor: Doctor = Depends(require_doctor),
+    session: AsyncSession = Depends(get_db),
+    pagination_params: PaginationParams = Depends(),
+    search_query: str | None = Query(default=None, alias="searchQuery")
+):
+    count, objs = await ScheduleService.get_schedules_for_doctor(
+        session=session,
+        doctor_id=doctor.id,
+        search_query=search_query,
+        pagination_params=pagination_params
+    )
+
+    return DoctorService.create_paginated_response(
+        objs,
+        count,
+        pagination_params
+    )
+
+
+@router.get(
+    "/{schedule_id}",
+    response_model=Schedule
+)
+async def get_schedule(
+    schedule_id: UUID,
+    session: AsyncSession = Depends(get_db),
+    doctor: Doctor = Depends(require_doctor)
+):
+    return await ScheduleService.get_schedule_for_doctor(
+        schedule_id=schedule_id,
+        doctor_id=doctor.id,
+        session=session
+    )
 
 
 @router.post(
@@ -65,8 +108,6 @@ async def alter_schedule_activation(
     )
 
     await session.commit()
-
-#
 
 
 @router.delete(

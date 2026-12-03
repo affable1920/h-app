@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Eye, SquareChevronRight, Trash2 } from "lucide-react";
+import { ArrowUpRight, SquareChevronRight, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -18,6 +18,8 @@ import Button from "@/components/lib/button/Button";
 import { Switch } from "@components/ui/Switch";
 import Badge from "@components/ui/Badge";
 import Card from "@components/ui/Card";
+import { cn } from "@/utils/utils";
+import { statusPresentation } from "@/utils/constants";
 
 export function DrScheduleCard({
   doctor,
@@ -171,22 +173,32 @@ export function DrScheduleCard({
         <div>
           <Card.Header>
             <Stack justify="between" align="start">
-              <Stack orientation="V" gap={2}>
-                <Link to={`/view/idx/clinics/${schedule.clinic?.id}`}>
+              <Stack orientation="V" gap={1}>
+                <Link to={`/`}>
                   <Card.Title>{schedule.clinic?.name}</Card.Title>
                 </Link>
 
                 <Card.Description>{schedule.clinic?.location}</Card.Description>
               </Stack>
 
-              <Badge
-                as="span"
-                size="xs"
-                className="font-semibold p-1! tracking-wide cursor-default!"
-                color={schedule.isActive ? "indicator" : "secondary"}
-              >
-                {schedule.isActive ? "Active" : "Paused"}
-              </Badge>
+              <Stack>
+                <Badge size="xs" as="span" className="shadow-none, px-1.5">
+                  {recurrence.kind}
+                </Badge>
+
+                <Badge
+                  as="span"
+                  size="xs"
+                  className={cn(
+                    "font-semibold tracking-wide cursor-default",
+                    statusPresentation[schedule.isActive ? "active" : "missed"]
+                      .classes,
+                  )}
+                  color={schedule.isActive ? "indicator" : "secondary"}
+                >
+                  {schedule.isActive ? "Active" : "Paused"}
+                </Badge>
+              </Stack>
             </Stack>
           </Card.Header>
 
@@ -233,15 +245,6 @@ export function DrScheduleCard({
                 );
               })
             )}
-
-            <Button
-              data-tooltip="Preview"
-              aria-label="preview-schedule"
-              variant="icon"
-              bg={true}
-            >
-              <Eye />
-            </Button>
           </Stack>
         </div>
       </Card>
@@ -262,12 +265,21 @@ export function DrScheduleCard({
               transition: { duration: 0.15, ease: "linear" },
             }}
           >
+            <Link to={`${schedule.id}`} state={{ schedule }}>
+              <Button
+                data-tooltip="Preview"
+                aria-label="preview-schedule"
+                variant="icon"
+              >
+                <ArrowUpRight />
+              </Button>
+            </Link>
+
             <Button
               onClick={handleDelete}
               data-tooltip="delete"
               aria-label="delete-schedule"
               variant="icon"
-              size="sm"
             >
               <Trash2 />
             </Button>

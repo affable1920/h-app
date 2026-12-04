@@ -2,7 +2,7 @@ import logging
 from typing import cast
 from uuid import UUID
 
-from sqlalchemy import exists, select
+from sqlalchemy import String, exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import joinedload, selectinload
 
@@ -47,8 +47,16 @@ class ScheduleService:
             ],
             where_clauses=(
                 [
-                    Schedule.clinic.has(
-                        Clinic.name.icontains(search_query.lower())
+                    or_(
+                        Schedule.clinic.has(
+                            or_(
+                                Clinic.name.icontains(search_query),
+                                Clinic.location.icontains(search_query),
+                            )
+                        ),
+                        Schedule.recurrence_kind.cast(String).icontains(
+                            search_query
+                        )
                     )
                 ] if search_query is not None else []
             ),

@@ -99,3 +99,18 @@ export function getCookie(name: string) {
 
   return null;
 }
+
+type ElementOf<T> = T extends (infer H)[] ? H : never;
+
+export function match<
+  const V extends string | null,
+  const T extends readonly unknown[],
+>(raw: V, eligible: T): V extends ElementOf<T> ? V : never {
+  return (
+    raw !== null && eligible.includes(raw) ? raw : undefined
+  ) as V extends ElementOf<T> ? V : never;
+}
+
+export function parseNonEmptyString(raw: string | null) {
+  return raw !== null && typeof raw === "string" && raw !== "" ? raw : null;
+}

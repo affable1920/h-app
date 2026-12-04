@@ -11,7 +11,7 @@ import type { APIError } from "@/types/http";
 import { type DoctorHttpMinimal } from "@/types/doctors";
 import useModalStore from "@/stores/modal-store";
 import type { DoctorScheduleResponse } from "@/types/schedules";
-import { fromISO, getWeekday } from "@/domain/scheduling/utils";
+import { fromISO } from "@/domain/scheduling/utils";
 
 import { Stack } from "@components/ui/Stack";
 import Button from "@/components/lib/button/Button";
@@ -20,6 +20,7 @@ import Badge from "@components/ui/Badge";
 import Card from "@components/ui/Card";
 import { cn } from "@/utils/utils";
 import { statusPresentation } from "@/utils/constants";
+import { shortWeekday } from "../api/occurrences";
 
 export function DrScheduleCard({
   doctor,
@@ -169,23 +170,44 @@ export function DrScheduleCard({
       }}
       className="flex items-stretch"
     >
-      <Card className="relative group/schedule self-stretch grow border-border">
+      <Card
+        className="relative group/schedule self-stretch grow border-border pt-5 
+      overflow-visible"
+      >
+        <div
+          className="absolute -top-1.5 left-2 z-10 flex items-start transition-transform 
+        duration-200 hover:scale-110 hover:-translate-y-[2px]"
+        >
+          {/* Folded Corner Triangle (creates the 3D wrap over the top border) */}
+          <div
+            className="w-0 h-0 border-b-[6px] border-b-indigo-950 border-l-[6px] 
+            border-l-transparent"
+            aria-hidden="true"
+          />
+          <Badge
+            size="xs"
+            as="span"
+            className="rounded-tl-none rounded-tr-md rounded-b-md bg-brand-drk text-white 
+            px-2 py-0.5 uppercase tracking-widest font-semibold shadow-sm select-none 
+            pointer-events-none"
+          >
+            {recurrence.kind}
+          </Badge>
+        </div>
         <div>
           <Card.Header>
             <Stack justify="between" align="start">
-              <Stack orientation="V" gap={1}>
+              <Stack orientation="V" gap={2}>
                 <Link to={`/`}>
                   <Card.Title>{schedule.clinic?.name}</Card.Title>
                 </Link>
 
-                <Card.Description>{schedule.clinic?.location}</Card.Description>
+                <Card.Description className="text-sm">
+                  {schedule.clinic?.location}
+                </Card.Description>
               </Stack>
 
               <Stack>
-                <Badge size="xs" as="span" className="shadow-none, px-1.5">
-                  {recurrence.kind}
-                </Badge>
-
                 <Badge
                   as="span"
                   size="xs"
@@ -204,7 +226,7 @@ export function DrScheduleCard({
 
           <Button
             className="absolute opacity-0 z-999 right-0 top-1/2 group-hover/schedule:opacity-100
-          -translate-y-1/2 transition-all duration-200 hover:text-text"
+          -translate-y-1/2 transition-opacity duration-200 hover:text-text"
             variant="icon"
             size="sm"
             data-tooltip="options"
@@ -223,15 +245,19 @@ export function DrScheduleCard({
           </Stack>
           <Stack>
             {recurrence.kind === "one-off" ? (
-              <Badge as="span">{recurrence.date}</Badge>
+              <Badge as="span" className="font-semibold">
+                {recurrence.date}
+              </Badge>
             ) : recurrence.kind === "weekly" ? (
               recurrence.weekdays.length === 7 ? (
-                <Badge as="span">Mon - Sun</Badge>
+                <Badge className="font-semibold" as="span">
+                  Mon - Sun
+                </Badge>
               ) : (
                 recurrence.weekdays.map(function (weekday) {
                   return (
-                    <Badge as="span" key={weekday}>
-                      {getWeekday(weekday).substring(0, 3)}
+                    <Badge as="span" key={weekday} className="font-semibold">
+                      {shortWeekday(weekday)}
                     </Badge>
                   );
                 })
@@ -239,7 +265,7 @@ export function DrScheduleCard({
             ) : (
               recurrence.monthDays.map(function (monthDay) {
                 return (
-                  <Badge key={monthDay} as="span">
+                  <Badge key={monthDay} as="span" className="font-semibold">
                     {monthDay}
                   </Badge>
                 );
@@ -283,6 +309,7 @@ export function DrScheduleCard({
             >
               <Trash2 />
             </Button>
+
             <div data-tooltip={schedule.isActive ? "Pause" : "Resume"}>
               <Switch
                 aria-label={`Active status for ${schedule.clinic.name}`}

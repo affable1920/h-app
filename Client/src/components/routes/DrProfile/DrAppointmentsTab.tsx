@@ -6,6 +6,7 @@ import { RefreshCcw } from "lucide-react";
 import { useFilters } from "@/hooks/use-filters";
 import Spinner from "@/components/ui/Spinner";
 import { AppointmentsTab } from "../AppointmentsTab";
+import { appointmentFilterDefinitions } from "@/domain/querying/appointment-filters";
 
 export function DrAppointmentsTab() {
   const {
@@ -15,7 +16,12 @@ export function DrAppointmentsTab() {
     searchQuery,
     sortColumn,
     sortOrder,
-  } = useFilters();
+  } = useFilters(appointmentFilterDefinitions, {
+    searchQuery: true,
+    page: true,
+    sortColumn: true,
+    sortOrder: true,
+  });
 
   const {
     data: { entities: appointments, hasNext = false } = {},

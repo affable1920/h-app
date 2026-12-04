@@ -1,28 +1,20 @@
-import { useState, useCallback, useMemo } from "react";
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { useState, useMemo } from "react";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Pagination from "@components/Pagination";
 import Button from "@/components/lib/button/Button";
 import useModalStore from "@/stores/modal-store";
-import { ArrowLeftRight, SlidersHorizontal } from "lucide-react";
+import { ArrowLeftRight, SlidersHorizontal, Star } from "lucide-react";
 import SearchBar from "../ui/SearchBar";
 import { Stack } from "../ui/Stack";
 import DirectoryLayout from "../lib/DirectoryLayout";
 import { PageLayout } from "./PageLayout";
-import {
-  countActive,
-  readDefaults,
-  readGivenFilters,
-  writeFilter,
-} from "@/domain/querying/filtering";
 import { doctorFilterDefinitions } from "@/domain/querying/doctor-filters";
 import { clinicFilterDefinitions } from "@/domain/querying/clinic-filters";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
 import { ViewSummary } from "../ViewSummary";
+import { createSummary, type SummaryDefinitionMap } from "@/lib/summarizing";
+import { useFilters } from "@/hooks/use-filters";
+import { match, parseNonEmptyString, safeParseNumber } from "@/utils/utils";
 
 const directoryViews = {
   doctors: {
@@ -35,25 +27,56 @@ const directoryViews = {
   },
 } as const;
 
-const PRIORITY_MAP = {
-  viewing: 0,
-  sortcolumn: 2,
-  sortorder: 3,
-} satisfies Record<string, number>;
-
-const SUMMARY_COLUMN_MAP = {
-  sortcolumn: "sorted by",
-  minrating: "minimum rating",
-  sortorder: "order",
-  fee: "max fee",
-};
-
-function sortSummaries<T extends [string, unknown]>(a: T, b: T) {
-  return (
-    (PRIORITY_MAP[a[0].toLowerCase() as keyof typeof PRIORITY_MAP] ?? 1) -
-    (PRIORITY_MAP[b[0].toLowerCase() as keyof typeof PRIORITY_MAP] ?? 1)
-  );
-}
+const definitions = {
+  sortcolumn: {
+    key: "sortcolumn",
+    label: "Sorting by",
+    parse: parseNonEmptyString,
+  },
+  viewing: {
+    key: "viewing",
+    label: "Viewing",
+    parse(raw) {
+      return match(raw, ["doctors", "clinics"]);
+    },
+    priority: -1,
+    color: "blue",
+  },
+  specialization: {
+    key: "specialization",
+    label: "Specialization",
+    parse: parseNonEmptyString,
+    color: "green",
+    priority: 0,
+  },
+  minrating: {
+    key: "minrating",
+    label: "Min Rating",
+    parse: safeParseNumber,
+    priority: 1,
+    color: "green",
+    unit: <Star className="fill-current" size={8} strokeWidth={3} />,
+  },
+  gender: {
+    key: "gender",
+    label: "Gender",
+    parse: function (raw) {
+      return match(raw, ["male", "female"]);
+    },
+  },
+  experience: {
+    key: "experience",
+    parse: safeParseNumber,
+    unit: " Y",
+  },
+  sortorder: {
+    key: "sortorder",
+    parse(raw) {
+      return match(raw, ["asc", "desc"]);
+    },
+    label: "Sort Order",
+  },
+} satisfies SummaryDefinitionMap;
 
 function Directory() {
   const location = useLocation().pathname.split("/").at(-1) ?? "doctors";
@@ -64,62 +87,21 @@ function Directory() {
   const navigate = useNavigate();
   const openModal = useModalStore((s) => s.openModal);
 
-  const [params, setParams] = useSearchParams();
   const [hasNext, setHasNext] = useState(false);
 
-  const { searchQuery, page } = readDefaults(params, {
+  const {
+    searchQuery,
+    setFilter,
+    page,
+    handlePageChange,
+    activeFiltersCount,
+    ...filters
+  } = useFilters(currentView.filters, {
     searchQuery: true,
     page: true,
+    sortColumn: true,
+    sortOrder: true,
   });
-
-  const activeFilterCount = useMemo(
-    function () {
-      return countActive(params, currentView.filters, {
-        sortColumn: true,
-      });
-    },
-    [currentView.filters, params],
-  );
-
-  const setPage = useCallback(
-    function (pg: number) {
-      setParams(function (prev) {
-        return writeFilter(prev, "page", pg.toString());
-      });
-    },
-    [setParams],
-  );
-
-  const handleSearch = useCallback(
-    function (query: string) {
-      setParams(function (prev) {
-        return writeFilter(prev, "searchQuery", query);
-      });
-    },
-    [setParams],
-  );
-
-  function clearSearch() {
-    setParams(function (prev) {
-      return writeFilter(prev, "searchQuery", null);
-    });
-  }
-
-  const handlePageChange = useCallback(
-    function (direction: "next" | "previous") {
-      const isPageInvalid =
-        (page === 1 && direction === "previous") ||
-        (!hasNext && direction === "next");
-
-      if (isPageInvalid) {
-        return;
-      }
-
-      const nextPage = direction === "next" ? page + 1 : page - 1;
-      setPage(nextPage);
-    },
-    [page, hasNext, setPage],
-  );
 
   function switchDirectory() {
     navigate(`../${viewOnSwitch}`, {
@@ -129,31 +111,14 @@ function Directory() {
 
   const summaries = useMemo(
     function () {
-      const filters = readGivenFilters(params, doctorFilterDefinitions, {
-        sortColumn: true,
-        sortOrder: true,
-      });
-
-      return Object.entries({ ...filters, ...{ Viewing: location } })
-        .filter(([, val]) => Boolean(val))
-        .sort(sortSummaries)
-        .map(function ([key, value]) {
-          return {
-            key:
-              SUMMARY_COLUMN_MAP[
-                key.toLowerCase() as keyof typeof SUMMARY_COLUMN_MAP
-              ] ?? key,
-            value: value === "1" ? "True" : value,
-            color: value === "1" ? "green" : ("secondary" as const),
-          };
-        });
+      return createSummary(
+        { ...filters, viewing: location },
+        definitions,
+        "secondary",
+      );
     },
-    [params, location],
-  ) satisfies Array<{
-    key: string;
-    value: string | number | null;
-    color: "dark" | "secondary" | "green" | "blue";
-  }>;
+    [filters, location],
+  );
 
   return (
     <PageLayout>
@@ -164,7 +129,9 @@ function Directory() {
               variant="icon"
               bg={true}
               data-tooltip={
-                activeFilterCount ? activeFilterCount + " selected" : "filters"
+                activeFiltersCount
+                  ? activeFiltersCount + " selected"
+                  : "filters"
               }
               aria-label="filter-opener"
               className="relative"
@@ -175,12 +142,12 @@ function Directory() {
               }}
             >
               <SlidersHorizontal />
-              {activeFilterCount > 0 && (
+              {activeFiltersCount > 0 && (
                 <span
-                  className="absolute -top-2 -right-2 text-white rounded-md 
-              w-4 h-4 flex items-center justify-center text-xs"
+                  className="absolute -top-2 -right-2 text-white rounded-md w-4 h-4 flex 
+                  items-center justify-center text-xs"
                 >
-                  {activeFilterCount}
+                  {activeFiltersCount}
                 </span>
               )}
             </Button>
@@ -191,8 +158,12 @@ function Directory() {
                 id="directory-search"
                 aria-label={`search ${currentView}`}
                 clearable={true}
-                onClear={clearSearch}
-                onChange={handleSearch}
+                onClear={function () {
+                  setFilter("searchQuery", null);
+                }}
+                onChange={function (sq) {
+                  setFilter("searchQuery", sq);
+                }}
                 size="xs"
               />
 
@@ -208,12 +179,8 @@ function Directory() {
             </Stack>
           </Stack>
 
-          <AnimatePresence>
-            {activeFilterCount > 0 && (
-              <motion.div className="mt-8 leading-tight">
-                <ViewSummary items={summaries} />
-              </motion.div>
-            )}
+          <AnimatePresence mode="wait">
+            {activeFiltersCount > 0 && <ViewSummary summaries={summaries} />}
           </AnimatePresence>
         </DirectoryLayout.Header>
 

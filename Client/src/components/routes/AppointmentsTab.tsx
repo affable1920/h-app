@@ -17,8 +17,9 @@ import { cn } from "@/utils/utils";
 import { AnimatePresence, motion, stagger } from "motion/react";
 import { createStagger } from "@/utils/motion-variants";
 import { APPOINTMENT_STATUSES, statusPresentation } from "@/utils/constants";
-import { useFilters } from "@/hooks/use-filters";
 import { getClassConfig } from "../lib/button/styles";
+import { appointmentFilterDefinitions } from "@/domain/querying/appointment-filters";
+import { useFilters } from "@/hooks/use-filters";
 
 export function AppointmentsTab({
   children,
@@ -32,15 +33,19 @@ export function AppointmentsTab({
     appointmentStatus,
     activeFiltersCount,
     searchQuery,
+    setFilter,
     sortColumn,
     sortOrder,
-    reset,
+    resetFilter,
     handlePageChange,
-    setFilter,
-  } = useFilters();
+  } = useFilters(appointmentFilterDefinitions, {
+    page: true,
+    searchQuery: true,
+    sortColumn: true,
+    sortOrder: true,
+  });
 
   const viewSummary = Boolean(appointmentStatus || sortColumn);
-
   const [showOptions, setShowOptions] = useState<"filter" | "sort" | null>(
     null,
   );
@@ -107,7 +112,7 @@ export function AppointmentsTab({
               bg={true}
               type="reset"
               onClick={function () {
-                reset();
+                resetFilter();
               }}
             >
               <X />
@@ -185,7 +190,7 @@ export function AppointmentsTab({
                           data-tooltip="clear sort"
                           aria-label="clear sort filters"
                           onClick={function () {
-                            reset({
+                            resetFilter({
                               sortColumn: true,
                               sortOrder: true,
                             });
@@ -254,7 +259,7 @@ export function AppointmentsTab({
             }}
             clearable={true}
             onClear={function () {
-              reset({ searchQuery: true });
+              resetFilter({ searchQuery: true });
             }}
             placeholder="Search for appointments ..."
           />

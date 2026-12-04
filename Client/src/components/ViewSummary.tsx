@@ -1,19 +1,8 @@
+import type { DraftedSummary } from "@/lib/summarizing";
 import { cn } from "@/utils/utils";
 import { motion } from "motion/react";
 
 type SummaryColor = "dark" | "secondary" | "green" | "blue";
-
-type Summary = {
-  key: string;
-  value: unknown;
-  color: SummaryColor;
-  className?: string;
-};
-
-type SummaryProps = {
-  items: Array<Summary>;
-  sortFn?: (a: Summary, b: Summary) => number;
-};
 
 const statusPresentation: Record<
   SummaryColor,
@@ -37,52 +26,58 @@ const statusPresentation: Record<
   },
 };
 
-export function ViewSummary({ items, sortFn }: SummaryProps) {
+export function ViewSummary({
+  summaries,
+}: {
+  summaries: Array<DraftedSummary>;
+}) {
   return (
-    <motion.article
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      initial={{ x: "20px" }}
-      animate={{ x: 0 }}
-      exit={{
-        x: "15px",
+    <motion.section
+      initial={{ height: 0, marginBlock: 0 }}
+      animate={{
+        height: "auto",
+        marginBlock: "calc(var(--spacing) * 8)",
         transition: {
-          duration: 0.1,
-          ease: "easeIn",
+          ease: "easeOut",
+          duration: 0.24,
         },
       }}
+      exit={{ height: 0, marginBlock: 0 }}
       transition={{
-        ease: "easeOut",
-        duration: 0.2,
+        ease: "backIn",
       }}
-      className="italic flex flex-wrap gap-4 gap-y-3 items-end"
     >
-      {items.sort(sortFn).map(function (summary) {
-        return (
-          <div
-            className={cn(
-              "flex gap-2 items-end flex-1 not-first:justify-end",
-              summary.className,
-            )}
-          >
-            <span
+      <motion.article
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="italic flex flex-wrap gap-4 gap-y-3"
+      >
+        {summaries.map(function (summary) {
+          return (
+            <div
               key={summary.key}
-              className={"inline-flex capitalize whitespace-nowrap"}
-            >
-              {summary.key}:{" "}
-            </span>
-            <span
               className={cn(
-                "px-2 py-[0.25] rounded-md text-sm ring-1 inline-flex ring-current/30 mx-1",
-                statusPresentation[summary.color].classes,
+                "flex gap-2 items-end flex-1 not-first:justify-end",
               )}
             >
-              {summary.value as string}
-            </span>
-          </div>
-        );
-      })}
-    </motion.article>
+              <span className={"inline-flex capitalize whitespace-nowrap"}>
+                {summary.key}:{" "}
+              </span>
+              <span
+                className={cn(
+                  `px-2 py-[0.25] rounded-md text-sm ring-1 inline-flex ring-current/30 mx-1 
+                  gap-1 items-center min-w-0 shrink-0`,
+                  statusPresentation[summary.color].classes,
+                )}
+              >
+                {summary.value as string}
+                {summary.unit}
+              </span>
+            </div>
+          );
+        })}
+      </motion.article>
+    </motion.section>
   );
 }

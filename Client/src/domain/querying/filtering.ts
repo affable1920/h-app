@@ -57,7 +57,7 @@ export function countActive(
 ): number {
   const defaults = getDefaultDefinitions(include);
 
-  return Object.values({ ...definitions, ...defaults }).reduce(
+  return Object.values({ ...defaults, ...definitions }).reduce(
     (count, definition) => {
       if (!definition.countsAsActive) {
         return count;

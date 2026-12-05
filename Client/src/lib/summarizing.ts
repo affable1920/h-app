@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 const DEFAULT_PRIORITY = 10;
 const DEFAULT_COLOR = "dark" as const;
 
-type SummaryColor = "dark" | "secondary" | "green" | "blue";
+export type SummaryColor = "dark" | "secondary" | "green" | "blue";
 
 export type SummaryDefinition = {
   key: string;

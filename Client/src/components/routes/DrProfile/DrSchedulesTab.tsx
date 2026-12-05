@@ -2,7 +2,7 @@ import { type RecurrenceKind } from "@features/doctor-scheduling/contract/types"
 import { DrScheduleCard } from "@/features/doctor-scheduling/components/DrScheduleCard";
 import { useGetDoctorSchedules } from "@/features/doctor-scheduling/api/queries";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { AnimatePresence, motion, stagger } from "motion/react";
 import { useFilters } from "@/hooks/use-filters";
@@ -28,10 +28,36 @@ import Spinner from "@components/ui/Spinner";
 import { Stack } from "@components/ui/Stack";
 
 import { createStagger } from "@/utils/motion-variants";
-import { cn } from "@/utils/utils";
+import { cn, isOneOf, parseNonEmptyString } from "@/utils/utils";
 import { statusPresentation } from "@/utils/constants";
+import { createSummaries, type SummaryDefinitionMap } from "@/lib/summarizing";
+import { ViewSummary } from "@/components/ViewSummary";
 
 const recurrences = ["weekly", "monthly", "one-off"];
+
+const summaryDefinitions = {
+  recurrencekind: {
+    key: "recurrencekind",
+    label: "Schedule Type",
+    parse: function (raw) {
+      return isOneOf(raw, recurrences);
+    },
+    priority: 0,
+    color: "blue",
+  },
+  sortcolumn: {
+    key: "sortcolumn",
+    label: "sorted by",
+    parse: parseNonEmptyString,
+  },
+  sortorder: {
+    key: "sortorder",
+    label: "Sort Order",
+    parse(raw) {
+      return isOneOf(raw, ["asc", "desc"]);
+    },
+  },
+} satisfies SummaryDefinitionMap;
 
 export function DrSchedulesTab() {
   const doctor = useOutletContext<DoctorProfile>();
@@ -74,6 +100,16 @@ export function DrSchedulesTab() {
     null,
   );
 
+  const summaries = useMemo(
+    function () {
+      return createSummaries(
+        { sortColumn, sortOrder, recurrenceKind },
+        summaryDefinitions,
+      );
+    },
+    [sortColumn, sortOrder, recurrenceKind],
+  );
+
   const sortRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -81,7 +117,7 @@ export function DrSchedulesTab() {
     useGetDoctorSchedules({ pageSize: 4, page, searchQuery });
 
   return (
-    <DirectoryLayout>
+    <DirectoryLayout className="space-y-8">
       <DirectoryLayout.Header className="justify-between relative">
         <Stack align="center">
           <Button
@@ -113,6 +149,7 @@ export function DrSchedulesTab() {
               type="reset"
               onClick={function () {
                 resetFilter();
+                setShowOptions(null);
               }}
             >
               <X />
@@ -273,7 +310,7 @@ export function DrSchedulesTab() {
       </DirectoryLayout.Header>
 
       <DirectoryLayout.Content>
-        <AnimatePresence>
+        <AnimatePresence mode="wait">
           {showOptions === "filter" && (
             <motion.div
               variants={createStagger({ exitDelay: true }).parent}
@@ -288,7 +325,7 @@ export function DrSchedulesTab() {
             >
               <motion.div
                 initial={{ height: 0 }}
-                animate={{ height: "auto", marginBottom: "20px" }}
+                animate={{ height: "auto", marginBottom: "24px" }}
                 exit={{ height: 0, marginBottom: 0 }}
                 className="flex gap-5 items-center"
               >
@@ -303,10 +340,12 @@ export function DrSchedulesTab() {
                       >
                         <Badge
                           as="button"
+                          size="xs"
                           onClick={function () {
                             setFilter("recurrenceKind", kind);
                           }}
                           className={cn(
+                            "px-3 font-semibold",
                             kind === recurrenceKind &&
                               `${statusPresentation["active"].classes} ring-1 ring-current/50`,
                           )}
@@ -322,86 +361,8 @@ export function DrSchedulesTab() {
           )}
         </AnimatePresence>
 
-        <AnimatePresence mode="wait">
-          {viewSummary && (
-            <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: "auto", marginBottom: "20px" }}
-              exit={{
-                height: 0,
-                marginBottom: 0,
-                transition: {
-                  when: "beforeChildren",
-                  duration: 0.1,
-                },
-              }}
-              className="flex justify-end"
-            >
-              <motion.article
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                initial={{ y: "30px" }}
-                animate={{ y: 0 }}
-                exit={{
-                  y: "20px",
-                  transition: {
-                    y: {
-                      duration: 0.1,
-                      ease: "easeIn",
-                    },
-                    marginBottom: {
-                      duration: 0.2,
-                      ease: "easeOut",
-                    },
-                  },
-                }}
-                transition={{
-                  ease: "easeOut",
-                  duration: 0.2,
-                }}
-                className="italic space-y-1.5 text-right"
-              >
-                Viewing{" "}
-                {recurrenceKind && (
-                  <span>
-                    Type:{" "}
-                    <span
-                      className={cn(
-                        "px-2 py-[0.25] rounded-md text-sm ring-1 inline-flex ring-current/30 mx-1",
-                      )}
-                    >
-                      {recurrenceKind}
-                    </span>
-                  </span>
-                )}
-                <br />
-                {sortColumn && (
-                  <span>
-                    Sorted by:{" "}
-                    <span
-                      className={cn(
-                        "inline-flex px-2 py-[0.25] rounded-md text-sm ring-1 ring-current/30 mx-1",
-                      )}
-                    >
-                      {sortColumn}
-                    </span>{" "}
-                    from:{" "}
-                    <span
-                      className={cn(
-                        "inline-flex px-2 py-[0.25] rounded-md text-sm ring-1 ring-current/30 mx-1",
-                      )}
-                    >
-                      {sortOrder === "desc"
-                        ? "recents first"
-                        : "earliest first"}
-                    </span>
-                  </span>
-                )}
-              </motion.article>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ViewSummary showSummary={viewSummary} summaries={summaries} />
+
         {isPending ? (
           <Spinner />
         ) : (

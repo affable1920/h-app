@@ -1,19 +1,7 @@
 import type { ReactNode } from "react";
 
-type SummaryEntry = {
-  definition: SummaryDefinition;
-  value: unknown;
-};
-
 const DEFAULT_PRIORITY = 10;
 const DEFAULT_COLOR = "dark" as const;
-
-const byPriority = (a: SummaryEntry, b: SummaryEntry) => {
-  return (
-    (a.definition.priority ?? DEFAULT_PRIORITY) -
-    (b.definition.priority ?? DEFAULT_PRIORITY)
-  );
-};
 
 type SummaryColor = "dark" | "secondary" | "green" | "blue";
 
@@ -26,6 +14,18 @@ export type SummaryDefinition = {
   priority?: number;
 };
 
+type SummaryEntry = {
+  definition: SummaryDefinition;
+  value: unknown;
+};
+
+const byPriority = (a: SummaryEntry, b: SummaryEntry) => {
+  return (
+    (a.definition.priority ?? DEFAULT_PRIORITY) -
+    (b.definition.priority ?? DEFAULT_PRIORITY)
+  );
+};
+
 export type DraftedSummary = {
   key: string;
   value: unknown;
@@ -35,7 +35,7 @@ export type DraftedSummary = {
 
 export type SummaryDefinitionMap = Record<string, SummaryDefinition>;
 
-export function createSummary(
+export function createSummaries(
   filters: Record<string, unknown>,
   definitions: Partial<SummaryDefinitionMap>,
   defaultColor: SummaryColor = DEFAULT_COLOR,

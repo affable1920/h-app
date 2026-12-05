@@ -45,7 +45,6 @@ export function AppointmentsTab({
     sortOrder: true,
   });
 
-  const viewSummary = Boolean(appointmentStatus || sortColumn);
   const [showOptions, setShowOptions] = useState<"filter" | "sort" | null>(
     null,
   );
@@ -284,7 +283,7 @@ export function AppointmentsTab({
                 initial={{ height: 0 }}
                 animate={{ height: "auto", marginBottom: "20px" }}
                 exit={{ height: 0, marginBottom: 0 }}
-                className="flex gap-5 items-center"
+                className="flex items-center"
               >
                 <Stack align="center" gap={10}>
                   {APPOINTMENT_STATUSES.map(function (status) {
@@ -294,6 +293,7 @@ export function AppointmentsTab({
                         variants={createStagger().children}
                       >
                         <Badge
+                          size="xs"
                           as="button"
                           onClick={function () {
                             setFilter("appointmentStatus", status);
@@ -313,88 +313,6 @@ export function AppointmentsTab({
                   })}
                 </Stack>
               </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatePresence mode="wait">
-          {viewSummary && (
-            <motion.div
-              initial={{ height: 0 }}
-              animate={{ height: "auto", marginBottom: "20px" }}
-              exit={{
-                height: 0,
-                marginBottom: 0,
-                transition: {
-                  when: "beforeChildren",
-                  duration: 0.1,
-                },
-              }}
-              className="flex justify-end"
-            >
-              <motion.article
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-                initial={{ y: "30px" }}
-                animate={{ y: 0 }}
-                exit={{
-                  y: "20px",
-                  transition: {
-                    y: {
-                      duration: 0.1,
-                      ease: "easeIn",
-                    },
-                    marginBottom: {
-                      duration: 0.2,
-                      ease: "easeOut",
-                    },
-                  },
-                }}
-                transition={{
-                  ease: "easeOut",
-                  duration: 0.2,
-                }}
-                className="italic space-y-1.5 text-right"
-              >
-                Viewing{" "}
-                {appointmentStatus && (
-                  <span>
-                    Status:{" "}
-                    <span
-                      className={cn(
-                        "px-2 py-[0.25] rounded-md text-sm ring-1 inline-flex ring-current/30 mx-1",
-                        statusPresentation[appointmentStatus].classes,
-                      )}
-                    >
-                      {appointmentStatus}
-                    </span>
-                  </span>
-                )}
-                <br />
-                {sortColumn && (
-                  <span>
-                    Sorted by:{" "}
-                    <span
-                      className={cn(
-                        "inline-flex px-2 py-[0.25] rounded-md text-sm ring-1 ring-current/30 mx-1",
-                      )}
-                    >
-                      {sortColumn}
-                    </span>{" "}
-                    from:{" "}
-                    <span
-                      className={cn(
-                        "inline-flex px-2 py-[0.25] rounded-md text-sm ring-1 ring-current/30 mx-1",
-                      )}
-                    >
-                      {sortOrder === "desc"
-                        ? "recents first"
-                        : "earliest first"}
-                    </span>
-                  </span>
-                )}
-              </motion.article>
             </motion.div>
           )}
         </AnimatePresence>

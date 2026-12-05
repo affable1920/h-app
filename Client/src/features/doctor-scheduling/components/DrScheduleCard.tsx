@@ -18,7 +18,7 @@ import Button from "@/components/lib/button/Button";
 import { Switch } from "@components/ui/Switch";
 import Badge from "@components/ui/Badge";
 import Card from "@components/ui/Card";
-import { cn } from "@/utils/utils";
+import { cn, createSequences } from "@/utils/utils";
 import { statusPresentation } from "@/utils/constants";
 import { shortWeekday } from "../api/occurrences";
 
@@ -263,13 +263,26 @@ export function DrScheduleCard({
                 })
               )
             ) : (
-              recurrence.monthDays.map(function (monthDay) {
-                return (
-                  <Badge key={monthDay} as="span" className="font-semibold">
-                    {monthDay}
-                  </Badge>
-                );
-              })
+              createSequences(recurrence.monthDays ?? []).map(
+                function (sequence, idx) {
+                  return sequence.length >= 4 ? (
+                    <Badge
+                      className="font-semibold"
+                      size="xs"
+                      data-tooltip="consecutive"
+                      key={idx}
+                    >{`${sequence.at(0)} .. ${sequence.at(-1)}`}</Badge>
+                  ) : (
+                    sequence.map(function (seq) {
+                      return (
+                        <Badge className="font-semibold" key={seq} size="xs">
+                          {seq}
+                        </Badge>
+                      );
+                    })
+                  );
+                },
+              )
             )}
           </Stack>
         </div>

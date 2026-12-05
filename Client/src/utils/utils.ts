@@ -100,9 +100,9 @@ export function getCookie(name: string) {
   return null;
 }
 
-type ElementOf<T> = T extends (infer H)[] ? H : never;
+type ElementOf<T> = T extends readonly (infer H)[] ? H : never;
 
-export function match<
+export function isOneOf<
   const V extends string | null,
   const T extends readonly unknown[],
 >(raw: V, eligible: T): V extends ElementOf<T> ? V : never {
@@ -113,4 +113,22 @@ export function match<
 
 export function parseNonEmptyString(raw: string | null) {
   return raw !== null && typeof raw === "string" && raw !== "" ? raw : null;
+}
+
+export function createSequences(array: Array<number>): Array<Array<number>> {
+  const sequences: Array<Array<number>> = [];
+
+  [...new Set(array)].forEach(function (item, idx, arr) {
+    if (item - 1 === arr[idx - 1] && item + 1 === arr[idx + 1]) {
+      (sequences.at(-1) as Array<number>).push(item);
+      return;
+    }
+    if (item - 1 === arr[idx - 1]) {
+      (sequences.at(-1) as Array<number>).push(item);
+      return;
+    }
+    sequences.push([item]);
+  });
+
+  return sequences;
 }

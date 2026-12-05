@@ -155,7 +155,7 @@ function Directory() {
               <SearchBar
                 value={searchQuery}
                 id="directory-search"
-                aria-label={`search ${currentView}`}
+                aria-label={`search ${location}`}
                 clearable={true}
                 onClear={function () {
                   setFilter("searchQuery", null);

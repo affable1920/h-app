@@ -10,11 +10,10 @@ import DirectoryLayout from "../lib/DirectoryLayout";
 import { PageLayout } from "./PageLayout";
 import { doctorFilterDefinitions } from "@/domain/querying/doctor-filters";
 import { clinicFilterDefinitions } from "@/domain/querying/clinic-filters";
-import { AnimatePresence } from "motion/react";
 import { ViewSummary } from "../ViewSummary";
-import { createSummary, type SummaryDefinitionMap } from "@/lib/summarizing";
+import { createSummaries, type SummaryDefinitionMap } from "@/lib/summarizing";
 import { useFilters } from "@/hooks/use-filters";
-import { match, parseNonEmptyString, safeParseNumber } from "@/utils/utils";
+import { isOneOf, parseNonEmptyString, safeParseNumber } from "@/utils/utils";
 
 const directoryViews = {
   doctors: {
@@ -27,7 +26,7 @@ const directoryViews = {
   },
 } as const;
 
-const definitions = {
+const summaryDefinitions = {
   sortcolumn: {
     key: "sortcolumn",
     label: "Sorting by",
@@ -37,7 +36,7 @@ const definitions = {
     key: "viewing",
     label: "Viewing",
     parse(raw) {
-      return match(raw, ["doctors", "clinics"]);
+      return isOneOf(raw, ["doctors", "clinics"]);
     },
     priority: -1,
     color: "blue",
@@ -61,7 +60,7 @@ const definitions = {
     key: "gender",
     label: "Gender",
     parse: function (raw) {
-      return match(raw, ["male", "female"]);
+      return isOneOf(raw, ["male", "female"]);
     },
   },
   experience: {
@@ -72,7 +71,7 @@ const definitions = {
   sortorder: {
     key: "sortorder",
     parse(raw) {
-      return match(raw, ["asc", "desc"]);
+      return isOneOf(raw, ["asc", "desc"]);
     },
     label: "Sort Order",
   },
@@ -111,9 +110,9 @@ function Directory() {
 
   const summaries = useMemo(
     function () {
-      return createSummary(
+      return createSummaries(
         { ...filters, viewing: location },
-        definitions,
+        summaryDefinitions,
         "secondary",
       );
     },
@@ -179,9 +178,10 @@ function Directory() {
             </Stack>
           </Stack>
 
-          <AnimatePresence mode="wait">
-            {activeFiltersCount > 0 && <ViewSummary summaries={summaries} />}
-          </AnimatePresence>
+          <ViewSummary
+            showSummary={activeFiltersCount > 0}
+            summaries={summaries}
+          />
         </DirectoryLayout.Header>
 
         <DirectoryLayout.Content className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">

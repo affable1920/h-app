@@ -87,14 +87,15 @@ function ScheduleOverview({ schedule }: { schedule: Schedule }) {
           >
             Schedule preview
           </h1>
-          <p className="mt-1 text-base text-text-secondary">
+          <p className="mt-1.5 text-base text-text-secondary leading-tight">
             When and where you&apos;re available at {clinic.name}.
           </p>
         </div>
 
         <span
           className={cn(
-            "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold min-w-0 shrink-0",
+            `inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm font-semibold 
+            min-w-0 shrink-0`,
             statusPresentation[schedule.isActive ? "active" : "cancelled"]
               .classes,
           )}

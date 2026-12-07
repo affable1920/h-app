@@ -410,15 +410,6 @@ function AppointmentOverview({
                   {doctor.experience}{" "}
                   {doctor.experience === 1 ? "year" : "years"} of experience
                 </span>
-                <Link
-                  to={`/app/index/doctors/${doctor.id}`}
-                  className={cn(
-                    linkFocus,
-                    "inline-flex items-center gap-1.5 font-semibold text-violet-200 hover:text-text",
-                  )}
-                >
-                  Doctor profile <ArrowUpRight size={12} aria-hidden="true" />
-                </Link>
               </div>
             )}
           </section>

@@ -1,19 +1,22 @@
 import { useState, useMemo } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import Pagination from "@components/Pagination";
-import Button from "@/components/lib/button/Button";
-import useModalStore from "@/stores/modal-store";
-import { ArrowLeftRight, SlidersHorizontal, Star } from "lucide-react";
-import SearchBar from "../ui/SearchBar";
-import { Stack } from "../ui/Stack";
+import Button from "@components/lib/button/Button";
+import useModalStore from "@stores/modal-store";
+import { ArrowLeftRight, SlidersHorizontal } from "lucide-react";
+import SearchBar from "@components/ui/SearchBar";
+import { Stack } from "@components/ui/Stack";
 import DirectoryLayout from "../lib/DirectoryLayout";
 import { PageLayout } from "./PageLayout";
 import { doctorFilterDefinitions } from "@/domain/querying/doctor-filters";
 import { clinicFilterDefinitions } from "@/domain/querying/clinic-filters";
-import { ViewSummary } from "../ViewSummary";
-import { createSummaries, type SummaryDefinitionMap } from "@/lib/summarizing";
+import { ViewSummary } from "@components/ViewSummary";
+import { createSummaries } from "@/domain/summarizing/script";
 import { useFilters } from "@/hooks/use-filters";
-import { isOneOf, parseNonEmptyString, safeParseNumber } from "@/utils/utils";
+import {
+  directoryViewDefinitions,
+  defaultSummaryDefs,
+} from "@/domain/summarizing/definitions";
 
 const directoryViews = {
   doctors: {
@@ -25,57 +28,6 @@ const directoryViews = {
     modal: "clinic-filter-modal",
   },
 } as const;
-
-const summaryDefinitions = {
-  sortcolumn: {
-    key: "sortcolumn",
-    label: "Sorting by",
-    parse: parseNonEmptyString,
-  },
-  viewing: {
-    key: "viewing",
-    label: "Viewing",
-    parse(raw) {
-      return isOneOf(raw, ["doctors", "clinics"]);
-    },
-    priority: -1,
-    color: "blue",
-  },
-  specialization: {
-    key: "specialization",
-    label: "Specialization",
-    parse: parseNonEmptyString,
-    color: "green",
-    priority: 0,
-  },
-  minrating: {
-    key: "minrating",
-    label: "Min Rating",
-    parse: safeParseNumber,
-    priority: 1,
-    color: "green",
-    unit: <Star className="fill-current" size={8} strokeWidth={3} />,
-  },
-  gender: {
-    key: "gender",
-    label: "Gender",
-    parse: function (raw) {
-      return isOneOf(raw, ["male", "female"]);
-    },
-  },
-  experience: {
-    key: "experience",
-    parse: safeParseNumber,
-    unit: " Y",
-  },
-  sortorder: {
-    key: "sortorder",
-    parse(raw) {
-      return isOneOf(raw, ["asc", "desc"]);
-    },
-    label: "Sort Order",
-  },
-} satisfies SummaryDefinitionMap;
 
 function Directory() {
   const location = useLocation().pathname.split("/").at(-1) ?? "doctors";
@@ -112,7 +64,7 @@ function Directory() {
     function () {
       return createSummaries(
         { ...filters, viewing: location },
-        summaryDefinitions,
+        { ...defaultSummaryDefs, ...directoryViewDefinitions },
         "secondary",
       );
     },
@@ -184,7 +136,7 @@ function Directory() {
           />
         </DirectoryLayout.Header>
 
-        <DirectoryLayout.Content className="grid gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+        <DirectoryLayout.Content className="grid auto-rows-fr gap-6 grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
           <Outlet context={setHasNext} />
         </DirectoryLayout.Content>
 

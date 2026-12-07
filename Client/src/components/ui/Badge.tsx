@@ -31,7 +31,8 @@ const hoverClasses: Record<Color, string> = {
   success: "hover:bg-success-400",
 };
 
-const BASE = `inline-flex items-center justify-center transition-colors duration-150 shadow-sm shadow-black/25 border border-border-vivid text-center p-2 capitalize rounded-md`;
+const BASE = `inline-flex items-center justify-center transition-colors duration-150 shadow-sm 
+shadow-black/40 border border-border-vivid text-center p-2 capitalize rounded-md`;
 
 interface BaseBadgeProps {
   size?: Size;
@@ -61,7 +62,8 @@ function Badge<T extends ElementType = "span">({
     sizes[size],
     colors[color],
     isInteractive &&
-      `${hoverClasses[color]} shadow-md cursor-pointer disabled:opacity-80 disabled:shadow-none disabled:pointer-events-none`,
+      `${hoverClasses[color]} shadow-md cursor-pointer disabled:opacity-80 disabled:shadow-none 
+      disabled:pointer-events-none`,
     selected && "bg-text text-drk font-extrabold border-text",
     selected && isInteractive && "hover:bg-text-normal",
     Component === "button" &&

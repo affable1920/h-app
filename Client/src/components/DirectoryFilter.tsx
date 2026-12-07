@@ -75,102 +75,136 @@ function DirectoryFilter({
         style={{ scrollbarWidth: "none", scrollBehavior: "smooth" }}
       >
         <Stack className="px-8">
-          <AnimatePresence mode="wait">
+          <AnimatePresence>
             {showSorter && (
               <motion.div
-                className="flex flex-col gap-4"
-                initial={{ height: 0, marginBottom: 0 }}
-                animate={{ height: "auto", marginBottom: "32px" }}
-                exit={{ height: 0, marginBottom: 0 }}
+                className="overflow-hidden"
+                initial={{ height: 0 }}
+                animate={{
+                  height: "auto",
+                  transition: {
+                    duration: 0.2,
+                    ease: "easeOut",
+                    bounce: 0,
+                  },
+                }}
+                exit={{
+                  height: 0,
+                  transition: {
+                    ease: "easeIn",
+                    duration: 0.2,
+                  },
+                }}
               >
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                >
-                  {sortColumn && (
-                    <Stack
-                      className="min-w-0 grow"
-                      gap={"xs"}
-                      align="center"
-                      justify="end"
-                    >
-                      {sortOrder !== null && (
-                        <Badge
-                          as="button"
-                          size="xs"
-                          onClick={function () {
-                            setSortOrder(sortOrder === "asc" ? "desc" : "asc");
-                          }}
-                          data-tooltip={`set sort order to ${sortOrder === "asc" ? "DESC" : "ASC"}`}
-                          className="self-stretch gap-2 font-semibold px-2"
-                        >
-                          {sortOrder === "asc" ? (
-                            <>
-                              <ArrowDownAZ size={10} />
-                              ASC
-                            </>
-                          ) : (
-                            <>
-                              <ArrowUpAZ size={10} /> DESC
-                            </>
-                          )}
-                        </Badge>
-                      )}
-
-                      <Button
-                        onClick={onClearSort}
-                        aria-label="clear-sort"
-                        size="xs"
-                        variant="icon"
-                        color="secondary"
-                        bg={true}
-                        data-tooltip="clear sort filters"
-                        className="self-stretch"
-                      >
-                        <X />
-                      </Button>
-                    </Stack>
-                  )}
-                </motion.div>
-
-                <motion.div
-                  initial={{ y: "-20px", opacity: 0 }}
-                  animate={{
-                    y: 0,
-                    opacity: 1,
-                  }}
-                  exit={{
-                    y: "-10px",
-                    opacity: 0,
-                  }}
-                  className="flex flex-wrap gap-2.5"
-                >
-                  {sortColumns.map(function (col) {
-                    return (
-                      <Button
-                        aria-pressed={col === sortColumn}
-                        onClick={function () {
-                          setSortColumn(col);
+                <div className="flex flex-col gap-4 pb-6">
+                  <motion.div className="overflow-hidden relative">
+                    {!!sortColumn && (
+                      <motion.div
+                        initial={{ x: "20px" }}
+                        animate={{
+                          x: 0,
+                          transition: {
+                            duration: 0.18,
+                            ease: "easeOut",
+                          },
                         }}
-                        key={col}
-                        variant="icon"
-                        bg={true}
-                        color={col === sortColumn ? "white" : "secondary"}
-                        className={cn("text-xs capitalize grow")}
+                        exit={{
+                          x: "15px",
+                          transition: {
+                            duration: 0.15,
+                            ease: "easeIn",
+                          },
+                        }}
+                        className="flex items-center gap-2 justify-end"
                       >
-                        {col}
-                      </Button>
-                    );
-                  })}
-                </motion.div>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                >
+                        <AnimatePresence initial={false} mode="popLayout">
+                          <motion.span
+                            key={sortOrder}
+                            className="inline-flex"
+                            initial={{ y: 10, opacity: 0 }}
+                            animate={{ y: 0, opacity: 1 }}
+                            exit={{ y: 8, opacity: 0 }}
+                          >
+                            <Badge
+                              as="button"
+                              size="xs"
+                              onClick={function () {
+                                setSortOrder(
+                                  sortOrder === "asc" ? "desc" : "asc",
+                                );
+                              }}
+                              className="self-stretch gap-2 font-semibold px-2"
+                            >
+                              {sortOrder === "asc" ? (
+                                <>
+                                  <ArrowDownAZ size={10} />
+                                  ASC
+                                </>
+                              ) : (
+                                <>
+                                  <ArrowUpAZ size={10} /> DESC
+                                </>
+                              )}
+                            </Badge>
+                          </motion.span>
+                        </AnimatePresence>
+                        <Button
+                          onClick={onClearSort}
+                          aria-label="clear-sort"
+                          size="xs"
+                          variant="icon"
+                          color="secondary"
+                          bg={true}
+                          data-tooltip="clear sort filters"
+                          className="self-stretch"
+                        >
+                          <X />
+                        </Button>
+                      </motion.div>
+                    )}
+                  </motion.div>
+
+                  <motion.div
+                    layout="position"
+                    initial={{ y: "-20px", opacity: 0 }}
+                    animate={{
+                      y: 0,
+                      opacity: 1,
+                    }}
+                    exit={{
+                      y: "-10px",
+                      opacity: 0,
+                    }}
+                    transition={{
+                      layout: {
+                        type: "spring",
+                        bounce: 0,
+                        duration: 0.24,
+                      },
+                    }}
+                    className="flex flex-wrap gap-2.5"
+                  >
+                    {sortColumns.map(function (col) {
+                      return (
+                        <Button
+                          key={col}
+                          aria-pressed={col === sortColumn}
+                          onClick={function () {
+                            setSortColumn(col);
+                          }}
+                          variant="icon"
+                          bg={true}
+                          color={col === sortColumn ? "white" : "secondary"}
+                          className={cn("text-xs capitalize grow")}
+                        >
+                          {col}
+                        </Button>
+                      );
+                    })}
+                  </motion.div>
+
                   <Divider />
-                </motion.div>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
@@ -179,7 +213,7 @@ function DirectoryFilter({
         <Stack className="grow px-8 py-4">{children}</Stack>
       </Stack>
 
-      <Stack align="center" justify="end" className="px-6">
+      <Stack align="center" justify="end" className="px-8">
         {hasActiveFilters && (
           <Button
             onClick={function () {

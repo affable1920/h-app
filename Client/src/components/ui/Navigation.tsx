@@ -56,8 +56,6 @@ export const Navigation = memo(function Navigation({
           }).map(function (s) {
             return (
               <motion.span
-                layout
-                initial={{ height: "4px" }}
                 animate={{
                   width: s === currentStep ? "24px" : "18px",
                   background:
@@ -66,7 +64,7 @@ export const Navigation = memo(function Navigation({
                       : "var(--color-border-vivid)",
                 }}
                 key={s}
-                className="rounded-sm inline-block"
+                className="rounded-sm inline-block h-1"
               />
             );
           })}

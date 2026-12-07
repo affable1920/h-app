@@ -13,6 +13,19 @@ import useModalStore from "@/stores/modal-store";
 import { useSignin, useSignup } from "@/hooks/use-auth";
 import { doctorKeys } from "@/hooks/keys";
 
+const VARIANTS = {
+  center: {
+    x: 0,
+    opacity: 1,
+  },
+  exit(d: number) {
+    return {
+      x: d * -20,
+      opacity: 0,
+    };
+  },
+};
+
 const FIELDS: Array<Array<keyof DoctorOnboarding>> = [
   ["profile", "name", "gender"] as const,
   [
@@ -169,7 +182,7 @@ export default function DrProfileSetup() {
       <section>
         <form onSubmit={form.handleSubmit(onSubmit)}>
           <FormProvider {...form}>
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
               <motion.article
                 style={{
                   willChange: "contents",
@@ -178,8 +191,11 @@ export default function DrProfileSetup() {
                   scrollbarWidth: "none",
                 }}
                 key={step}
+                custom={direction}
+                variants={VARIANTS}
                 initial={false}
-                exit={{ opacity: 0, x: direction === "next" ? -20 : 20 }}
+                animate="animate"
+                exit="exit"
                 transition={{ duration: 0.15, ease: "easeInOut" }}
               >
                 <StepComponent.Component />

@@ -9,7 +9,7 @@ export function Layout({
   className?: string;
 }) {
   return (
-    <section className={cn("min-h-screen mx-auto space-y-10", className)}>
+    <section className={cn("min-h-dvh mx-auto space-y-10", className)}>
       {children}
     </section>
   );

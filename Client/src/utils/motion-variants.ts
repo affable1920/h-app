@@ -55,38 +55,20 @@ export const MobileNavItemVariants: Record<string, Variant> = {
   exit: { opacity: 0, x: -20 },
 };
 
-type StaggerArgs = {
-  exitDelay?: boolean;
-};
-
-export function createStagger({ exitDelay = true }: StaggerArgs = {}): Record<
-  "parent" | "children",
-  Record<string, Variant>
-> {
-  const VARIANT_1: Record<"parent" | "children", Record<string, Variant>> = {
-    parent: {
-      initial: {},
-      animate: {
-        transition: {
-          delayChildren: stagger(0.1, { startDelay: 0.05 }),
-        },
-      },
-      exit: {
-        transition: exitDelay
-          ? {
-              delayChildren: stagger(0.05, { from: "last" }),
-              when: "afterChildren",
-              ease: "backOut",
-            }
-          : {},
-      },
+export const STAGGERED_PARENT = {
+  initial: {},
+  animate: {
+    transition: {
+      delayChildren: stagger(0.1, { startDelay: 0.05 }),
     },
-    children: {
-      initial: { opacity: 0, x: -20 },
-      animate: { opacity: 1, x: 0 },
-      exit: { opacity: 0, x: -20 },
-    },
-  };
+  },
+  exit: {
+    transition: {},
+  },
+} satisfies Record<string, Variant>;
 
-  return VARIANT_1;
-}
+export const STAGGERED_CHILDREN = {
+  initial: { opacity: 0, x: -20 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -15 },
+} satisfies Record<string, Variant>;

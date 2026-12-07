@@ -27,13 +27,9 @@ export function DrAvailabilityPage() {
   const availableDates = useMemo(
     function () {
       return activeSchedules.flatMap(function (schedule) {
-        return (schedule.slots ?? [])
-          .filter(function (slot) {
-            return !slot.isBooked;
-          })
-          .map(function (slot) {
-            return fromISO(slot.slotDatetime);
-          });
+        return (schedule.slots ?? []).map(function (slot) {
+          return fromISO(slot.slotDatetime);
+        });
       });
     },
     [activeSchedules],
@@ -73,14 +69,14 @@ export function DrAvailabilityPage() {
 
       {activeSchedules?.length === 0 && (
         <div
-          className="text-center text-md text-brand-hover bg-white flex justify-center
-          items-center p-2 font-bold rounded-lg w-full max-w-md mx-auto mt-6"
+          className="text-center flex justify-center items-center p-2 font-bold rounded-lg w-full 
+          max-w-md mx-auto mt-4"
         >
           The Doctor has no active schedules yet .. !
         </div>
       )}
 
-      <section className="flex flex-col md:flex-row gap-12 mt-10">
+      <section className="grid md:grid-cols-2 gap-12 mt-10">
         <motion.section
           key={`${doctor.id}-schedule-view`}
           viewport={{ once: true }}
@@ -89,7 +85,7 @@ export function DrAvailabilityPage() {
           animate="animate"
           exit="exit"
           className="flex flex-1 flex-col gap-10 shadow-md rounded-xl border border-border-strong
-            p-6 bg-layout shadow-black/25"
+            p-6 bg-layout shadow-black/40"
         >
           {activeSchedules.map(function (schedule) {
             return (
@@ -103,7 +99,7 @@ export function DrAvailabilityPage() {
           })}
         </motion.section>
 
-        <Calendar>
+        <Calendar className="flex-1">
           <Calendar.Header
             viewMonth={viewMonth}
             onNext={handleForwardSwitch}

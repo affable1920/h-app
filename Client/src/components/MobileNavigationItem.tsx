@@ -31,7 +31,7 @@ function MobileNavigationItem({
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <div key={label}>
+    <div>
       <motion.button
         onClick={function () {
           if (hasChildren) {

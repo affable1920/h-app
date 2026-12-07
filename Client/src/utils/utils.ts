@@ -100,15 +100,13 @@ export function getCookie(name: string) {
   return null;
 }
 
-type ElementOf<T> = T extends readonly (infer H)[] ? H : never;
-
-export function isOneOf<
-  const V extends string | null,
-  const T extends readonly unknown[],
->(raw: V, eligible: T): V extends ElementOf<T> ? V : never {
-  return (
-    raw !== null && eligible.includes(raw) ? raw : undefined
-  ) as V extends ElementOf<T> ? V : never;
+export function isOneOf<const T extends readonly string[]>(
+  raw: string | null,
+  eligible: T,
+): T[number] | null {
+  return raw !== null && (eligible as readonly string[]).includes(raw)
+    ? raw
+    : null;
 }
 
 export function parseNonEmptyString(raw: string | null) {

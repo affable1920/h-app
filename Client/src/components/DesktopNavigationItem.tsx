@@ -81,7 +81,7 @@ export function DesktopNavigationItem({ label, children }: MobileNavItem) {
       </motion.button>
 
       <AnimatePresence>
-        {isExpanded && (children ?? []).length && (
+        {isExpanded && !!children?.length && (
           <motion.div
             layout
             onMouseEnter={function () {

@@ -46,10 +46,16 @@ export const Switch = forwardRef<HTMLInputElement, SwitchProps>(function (
               ? "var(--color-amber-900)"
               : "var(--color-border-strong)",
           }}
-          layout
-          className="w-8 h-4 rounded-lg border overflow-hidden flex cursor-pointer shadow-inner shadow-black items-center peer-focus-visible:ring-3 peer-focus-visible:ring-brand/20"
+          className="w-8 h-4 rounded-lg border overflow-hidden flex cursor-pointer shadow-inner 
+          shadow-black items-center peer-focus-visible:ring-3 peer-focus-visible:ring-brand/20"
         >
           <motion.span
+            layout
+            transition={{
+              type: "spring",
+              duration: 0.2,
+              bounce: 0,
+            }}
             animate={{
               background: value
                 ? "var(--color-amber-600)"

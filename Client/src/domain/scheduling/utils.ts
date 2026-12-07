@@ -1,62 +1,44 @@
 import { WEEKDAYS } from "@/utils/constants";
-import { DateTime, type DateTimeUnit } from "luxon";
+import { DateTime } from "luxon";
 
 function getPreviousMonthDays(dt: DateTime<true>): DateTime[] {
-  /**
-   * currMonthStartday gives us a weekday 1 - 7 => 1 - Monday and 7 - Sunday
-   * subtracting 1 from the start day, we get days count to be filled with prev month last days
-   * if 0 => return and start the calendar from the current month
-   *
-   * Subtracting fillPrevMonth from countPrevMonth - total days in the prev month
-   * we get the day of the last month we need to start the calendar with,
-   * which we loop over and, create an array from and return
-   */
-
-  const currMonthStartDay = dt.set({ day: 1 }).weekday;
-  const fillPrevMonth = currMonthStartDay - 1;
-
-  if (fillPrevMonth === 0) {
+  const currMonthStartDay = dt.startOf("month").weekday;
+  if (currMonthStartDay === 1) {
+    // return empty array if start day is monday
     return [];
   }
 
-  const countPrevMonth = dt.set({ month: dt.month - 1 }).daysInMonth;
+  const fillPreviousMonth = currMonthStartDay - 1;
+  const previousMonth = dt.minus({ months: 1 }).startOf("month");
+  const previousMonthStart = previousMonth.daysInMonth - fillPreviousMonth + 1;
 
-  const daysFromPrevMonth = countPrevMonth - fillPrevMonth;
-  // daysFromPrevMonth gives a valid count implying the number of prev month's days to be used
-  // for example - prev month had 31 days and 2 days were required from it,
-  // i,e 31 - 2 = 29, inside the loop, that'd be 29, 30 and 31 => 3 numbers
-
-  // i,e inclusive of the starting date (out of the whole fill) -
-  // use daysFromPrevMonth + 1 as the starting point for the previous month's fill
-
-  const prevMonthDays: DateTime[] = [];
-
-  for (let i = daysFromPrevMonth + 1; i <= countPrevMonth; i++) {
-    prevMonthDays.push(dt.set({ month: dt.month - 1, day: i }));
-  }
-
-  return prevMonthDays;
+  return Array.from({ length: fillPreviousMonth }, (_, i) =>
+    previousMonth.set({
+      day: previousMonthStart + i,
+    }),
+  );
 }
 
 function getNextMonthDays(
-  currLength: number,
+  cellsSoFar: number,
   currDt: DateTime<true>,
 ): DateTime[] {
-  const daysFromNextMonth = currLength % 7 === 0 ? 0 : 7 - (currLength % 7);
+  const MAX_CELLS = 42;
+  const start = currDt.plus({ months: 1 }).startOf("month");
 
-  return Array.from({ length: daysFromNextMonth }, (_, i) =>
-    currDt.set({ month: currDt.month + 1, day: i + 1 }),
+  return Array.from({ length: MAX_CELLS - cellsSoFar }, (_, i) =>
+    start.plus({ days: i }),
   );
 }
 
 export function createCalendar(dt: DateTime<true>): DateTime[] {
-  const prevMonthDays = getPreviousMonthDays(dt);
-  const countCurrMonth = dt.daysInMonth;
+  const previousMonthDays = getPreviousMonthDays(dt);
+  const startThisMonth = dt.startOf("month");
 
   const calendar = [
-    ...prevMonthDays,
-    ...Array.from({ length: countCurrMonth }, (_, i) => i + 1).map((day) =>
-      dt.set({ day }),
+    ...previousMonthDays,
+    ...Array.from({ length: startThisMonth.daysInMonth }, (_, i) => i).map(
+      (day) => startThisMonth.plus({ days: day }),
     ),
   ];
 
@@ -72,8 +54,6 @@ export function fromISO(iso: string): DateTime {
   return DateTime.fromISO(iso);
 }
 
-const baseDatetimeUnits: Array<DateTimeUnit> = ["day", "month", "year"];
-
 export function isDateInPast(dt: DateTime) {
   const today = DateTime.local().startOf("day");
   return dt.startOf("day") < today;
@@ -81,11 +61,9 @@ export function isDateInPast(dt: DateTime) {
 
 export function isDateToday(dt: DateTime) {
   const now = DateTime.local();
-  return baseDatetimeUnits.every((unit) => dt.hasSame(now, unit));
+  return now.startOf("day").equals(dt.startOf("day"));
 }
 
 export function areEqual(a: DateTime, b: DateTime) {
-  const areEqual = baseDatetimeUnits.every((unit) => a.hasSame(b, unit));
-
-  return areEqual;
+  return a.startOf("day").equals(b.startOf("day"));
 }

@@ -123,8 +123,13 @@ export function useFilters<
     applyFilter("page", updated);
   }
 
+  function getFilters() {
+    return filters;
+  }
+
   return {
     ...filters,
+    getFilters,
     handlePageChange,
     setFilter,
     activeFiltersCount,

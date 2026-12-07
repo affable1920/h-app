@@ -13,7 +13,7 @@ import {
 import Button from "../../lib/button/Button";
 import useAuthStore from "@/stores/auth-store";
 import { Link, useNavigate } from "react-router-dom";
-import { createStagger } from "@/utils/motion-variants";
+import { STAGGERED_CHILDREN, STAGGERED_PARENT } from "@/utils/motion-variants";
 
 function LandingPageHeader() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -101,7 +101,7 @@ function LandingPageHeader() {
         {isMobileMenuOpen && (
           <motion.div
             ref={ref}
-            variants={createStagger().parent}
+            variants={STAGGERED_PARENT}
             initial={"initial"}
             animate={"animate"}
             exit="exit"
@@ -110,7 +110,7 @@ function LandingPageHeader() {
           >
             {navLinks.map(function (item) {
               return (
-                <motion.article variants={createStagger().children}>
+                <motion.article key={item.label} variants={STAGGERED_CHILDREN}>
                   <MobileNavigationItem {...item} />
                 </motion.article>
               );

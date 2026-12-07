@@ -11,7 +11,6 @@ import { CallProvider } from "@features/call/components/CallProvider";
 import { Consultation } from "@features/call/components/Consultation";
 
 // routes
-import { DoctorDetails } from "@routes/DoctorDetails";
 import Directory from "@routes/Directory";
 import Layout from "@routes/AppLayout";
 import LandingPage from "@routes/LandingPage";
@@ -43,11 +42,16 @@ import {
 } from "@/routing/middleware";
 import { queryClientContext } from "@/core/query-client-context";
 import queryClient from "@/core/query-client";
+import { MotionConfig } from "motion/react";
 
 export const router = createBrowserRouter(
   [
     {
-      element: <App />,
+      element: (
+        <MotionConfig reducedMotion="user">
+          <App />
+        </MotionConfig>
+      ),
       children: [
         {
           index: true,
@@ -139,15 +143,10 @@ export const router = createBrowserRouter(
                     {
                       path: ":id",
                       element: <LayoutRoute />,
+                      loader: loaderDoctor,
                       children: [
                         {
-                          index: true,
-                          loader: loaderDoctor,
-                          Component: DoctorDetails,
-                        },
-                        {
                           path: "schedule",
-                          loader: loaderDoctor,
                           lazy: async function () {
                             const { DrAvailabilityPage } =
                               await import("@features/availability/routes/DoctorAvailabilityPage");

@@ -1,7 +1,5 @@
 import BookingGate from "@/features/booking/components/BookingGate";
 import Confirmation from "./Confirmation";
-import SearchBar from "../ui/SearchBar";
-import DrProfileSetup from "@/features/onboarding-doctor/DrProfileSetup";
 import ScheduleForm from "@/features/doctor-scheduling/form/ScheduleForm";
 import { Picker } from "../ui/Picker";
 import type { Clinic, Slot } from "@/types/schedules";
@@ -11,6 +9,7 @@ import InformationModal from "./InformationModal";
 import ReviewModal, { type ReviewModalProps } from "./ReviewModal";
 import { DoctorFilterPanel } from "../DoctorsFilterPanel";
 import { ClinicFilterPanel } from "../ClinicsFilterPanel";
+import { SearchModal } from "./SearchModal";
 
 export type ConfirmationProps = {
   tagline: ReactNode;
@@ -32,12 +31,11 @@ export type MapperProps = {
   };
   "search-bar": {
     query: string;
-    context: unknown;
+    context?: unknown;
   };
   "confirmation-modal": ConfirmationProps;
   "doctor-filter-modal": object;
   "clinic-filter-modal": object;
-  "doctor-profile-setup-modal": object;
   "picker-modal": {
     items: Array<unknown>;
     onSelect?: (item: unknown) => void;
@@ -67,7 +65,7 @@ const MODAL_MAPPINGS: Record<Modal, ModalPayload> = {
     label: "Book an appointment",
   },
   "search-bar": {
-    element: SearchBar,
+    element: SearchModal,
     label: "search",
   },
   "confirmation-modal": {
@@ -87,10 +85,6 @@ const MODAL_MAPPINGS: Record<Modal, ModalPayload> = {
   "clinic-filter-modal": {
     element: ClinicFilterPanel,
     label: "clinic directory filter",
-  },
-  "doctor-profile-setup-modal": {
-    element: DrProfileSetup,
-    label: "set up doctor profile",
   },
   "picker-modal": {
     element: Picker,

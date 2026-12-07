@@ -1,5 +1,5 @@
 import { ChevronRight, MousePointer, X } from "lucide-react";
-import { AnimatePresence, motion, type Variant } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   forwardRef,
   useRef,
@@ -10,39 +10,6 @@ import {
 import Button from "../lib/button/Button";
 import { Stack } from "./Stack";
 import Badge from "./Badge";
-
-const dropDownVariants: Record<string, Variant> = {
-  initial: {
-    height: 0,
-  },
-
-  animate: {
-    height: "auto",
-    transition: {
-      duration: 0.24,
-      ease: "easeOut",
-    },
-    marginBlock: "8px",
-  },
-
-  exit: {
-    marginBlock: 0,
-    height: 0,
-    border: "0",
-  },
-};
-
-const optionVariants: Record<string, Variant> = {
-  initial: {
-    y: 4,
-  },
-  animate: {
-    y: 0,
-  },
-  exit: {
-    y: 4,
-  },
-};
 
 type Option<T extends string | number> = {
   value: T;
@@ -92,7 +59,7 @@ function MultiSelectInner<T extends string | number>(
   }
 
   return (
-    <div className="space-y-2" onKeyDown={escape}>
+    <div onKeyDown={escape}>
       {selected.length > 0 && (
         <Stack className="px-1" justify="between" align="start">
           <Stack
@@ -140,33 +107,40 @@ function MultiSelectInner<T extends string | number>(
       <AnimatePresence mode="wait">
         {isOpen && (
           <motion.div
-            layout
-            variants={dropDownVariants}
-            className="space-y-2"
-            key="dropdown"
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            style={{
-              overflow: "hidden",
+            layout="position"
+            initial={{
+              height: 0,
             }}
+            animate={{
+              height: "auto",
+              transition: {
+                bounce: 0,
+                type: "spring",
+                duration: 0.3,
+              },
+            }}
+            exit={{
+              height: 0,
+              transition: {
+                duration: 0.2,
+                ease: "easeIn",
+              },
+            }}
+            key="dropdown"
+            className="overflow-hidden origin-top"
           >
-            <motion.ul
+            <ul
               ref={ref}
-              className="appearance-none max-h-50 overflow-y-scroll rounded-lg divide-y-2 divide-border-strong"
+              className="appearance-none max-h-50 overflow-y-scroll rounded-lg divide-y-2 
+              divide-border-strong overflow-x-hidden my-2"
               style={{
                 scrollbarWidth: "none",
-                overflowX: "hidden",
                 border: "2px solid var(--color-border-strong)",
               }}
             >
               {options.map(function (opt) {
                 return (
-                  <motion.li
-                    aria-disabled={opt.disabled}
-                    key={opt.value}
-                    variants={optionVariants}
-                  >
+                  <li aria-disabled={opt.disabled} key={opt.value}>
                     <button
                       disabled={opt.disabled}
                       type="button"
@@ -183,10 +157,10 @@ function MultiSelectInner<T extends string | number>(
                     >
                       {opt.label}
                     </button>
-                  </motion.li>
+                  </li>
                 );
               })}
-            </motion.ul>
+            </ul>
 
             {showSelectAll && (
               <div className="flex justify-end">
@@ -197,7 +171,7 @@ function MultiSelectInner<T extends string | number>(
                   color="indicator"
                   size="xs"
                   endIcon={<MousePointer strokeWidth={3} size={10} />}
-                  className="bg-indicator px-2.5"
+                  className="bg-indicator"
                 >
                   All
                 </Button>

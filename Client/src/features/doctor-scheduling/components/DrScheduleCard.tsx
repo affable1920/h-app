@@ -163,7 +163,6 @@ export function DrScheduleCard({
   return (
     <motion.div
       animate={{
-        gap: showOptions ? "calc(var(--spacing) * 3)" : 0,
         transition: {
           ease: "easeIn",
         },
@@ -292,15 +291,23 @@ export function DrScheduleCard({
         {showOptions && (
           <motion.div
             className="flex flex-col bg-layout/20 border border-border-strong rounded-xl p-4 md:p-6
-            shadow-md shadow-black/40 justify-between items-center"
+            shadow-md shadow-black/40 justify-between items-center overflow-hidden"
             key="options"
-            layout
-            initial={{ width: 0, x: 20, opacity: 0 }}
-            animate={{ width: "auto", x: 0, opacity: 1 }}
+            initial={{ width: 0, x: 20, marginLeft: 0 }}
+            animate={{
+              width: "auto",
+              x: 0,
+              marginLeft: 12,
+              transition: {
+                type: "spring",
+                bounce: 0,
+                duration: 0.3,
+              },
+            }}
             exit={{
               width: 0,
               x: 10,
-              opacity: 0,
+              marginLeft: 0,
               transition: { duration: 0.15, ease: "linear" },
             }}
           >

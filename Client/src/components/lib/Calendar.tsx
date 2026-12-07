@@ -10,6 +10,7 @@ import {
 } from "@/domain/scheduling/utils";
 import Badge from "../ui/Badge";
 import Button from "./button/Button";
+import { cn } from "@/utils/utils";
 
 const local = DateTime.local();
 
@@ -88,9 +89,7 @@ export const CalendarContent = memo(function ({
             <h2
               key={weekday}
               className={`font-bold underline-offset-4 capitalize  ${
-                isToday
-                  ? "text-text-secondary underline"
-                  : "text-text-secondary/80"
+                isToday ? "text-text-normal underline" : "text-text-secondary"
               }`}
             >
               {weekday.slice(0, 3)}
@@ -105,7 +104,7 @@ export const CalendarContent = memo(function ({
           const isSelected =
             selectedDate !== null && areEqual(dt, selectedDate);
 
-          const isAvailable = availableDateKeys.some(function (availableDate) {
+          const isAvailable = availableDateKeys.find(function (availableDate) {
             return areEqual(dt, availableDate);
           });
 
@@ -114,7 +113,10 @@ export const CalendarContent = memo(function ({
           return (
             <Badge
               as="button"
-              className={`size-9 md:size-10 ${isToday ? "border-b-2 border-b-brand" : ""}`}
+              size="md"
+              className={`font-semibold w-full max-w-10 
+                ${isToday ? "border-b-2 border-b-brand" : ""} 
+                ${isDisabled ? "" : "shadow-black/40 border-2 border-border-strong"}`}
               onClick={function () {
                 onSelectDate(dt);
               }}
@@ -138,7 +140,8 @@ export function CalendarLegend() {
   return (
     <ul
       aria-label="calendar legend"
-      className="flex flex-wrap justify-end items-center gap-2 [&>li_span]:p-2 [&>li]:text-xs [&>li]:flex [&>li]:items-center [&>li]:gap-1"
+      className="flex flex-wrap justify-end items-center gap-2 [&>li_span]:p-2 
+      [&>li]:text-xs [&>li]:flex [&>li]:items-center [&>li]:gap-1"
     >
       <li>
         <Badge aria-hidden="true" as="span" />
@@ -153,6 +156,7 @@ export function CalendarLegend() {
         />
         <span>Unavailable</span>
       </li>
+
       <li>
         <Badge
           as="span"
@@ -161,6 +165,7 @@ export function CalendarLegend() {
         />
         <span>Today</span>
       </li>
+
       <li>
         <Badge as="span" aria-hidden="true" selected={true} />
         <span>Selected</span>
@@ -169,12 +174,20 @@ export function CalendarLegend() {
   );
 }
 
-function CalendarWrapper({ children }: { children: ReactNode }) {
+function CalendarWrapper({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section
-      className="
-        relative rounded-xl border bg-layout border-border-strong w-full md:max-w-110
-      shadow-md shadow-black/25 p-6 pb-3 space-y-8"
+      className={cn(
+        `relative rounded-xl border bg-layout border-border-strong w-full shadow-md 
+      shadow-black/40 p-6 pb-3 space-y-8`,
+        className,
+      )}
     >
       {children}
     </section>

@@ -1,41 +1,8 @@
 import { forwardRef, useRef, useState, type KeyboardEvent } from "react";
 import { ChevronRight } from "lucide-react";
-import { AnimatePresence, motion, type Variant } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Button from "../lib/button/Button";
-import Badge from "./Badge";
-
-const dropDownVariants: Record<string, Variant> = {
-  initial: {
-    height: 0,
-  },
-
-  animate: {
-    height: "auto",
-    transition: {
-      duration: 0.2,
-      ease: "easeOut",
-    },
-    marginBlock: "8px",
-  },
-
-  exit: {
-    marginBlock: 0,
-    height: 0,
-    border: "0",
-  },
-};
-
-const optionVariants: Record<string, Variant> = {
-  initial: {
-    y: 4,
-  },
-  animate: {
-    y: 0,
-  },
-  exit: {
-    y: 4,
-  },
-};
+import { cn } from "@/utils/utils";
 
 type OptionValue = string | number;
 
@@ -77,51 +44,78 @@ export const Select = forwardRef<
   }
 
   return (
-    <div className="space-y-2" onKeyDown={escape}>
-      <AnimatePresence mode="wait">
-        {selected !== null && !open && (
-          <motion.div className="px-1">
-            <Badge
-              aria-label={`remove ${selectedOption?.label} from the ${label}.`}
-              selected={true}
-              as="button"
-              onClick={function () {
-                onValueChange(null);
-                triggerRef.current?.focus();
-              }}
+    <div onKeyDown={escape}>
+      <motion.div
+        initial={false}
+        animate={{ height: selectedOption ? "auto" : 0 }}
+        className="relative overflow-hidden"
+      >
+        <AnimatePresence initial={false} mode="popLayout">
+          {!!selectedOption && (
+            <motion.span
+              className="inline-flex pb-2"
+              key={String(selectedOption.value)}
+              initial={{ y: 8, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: -8, opacity: 0 }}
+              transition={{ type: "spring", duration: 0.3, bounce: 0.2 }}
             >
-              {selectedOption?.label}
-            </Badge>
-          </motion.div>
-        )}
+              <button
+                aria-label={`remove ${selectedOption?.label} from the ${label}.`}
+                onClick={function () {
+                  onValueChange(null);
+                  triggerRef.current?.focus();
+                }}
+                className={cn(
+                  "appearance-none cursor-pointer",
+                  `bg-white px-2.5 py-1.5 rounded-md text-xs text-black font-semibold`,
+                )}
+              >
+                {selectedOption?.label}
+              </button>
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      <AnimatePresence>
         {open && (
           <motion.div
-            layout
-            variants={dropDownVariants}
-            className="space-y-2"
-            key="dropdown"
-            initial="initial"
-            animate="animate"
-            exit="exit"
-            style={{
-              overflow: "hidden",
+            initial={{
+              height: 0,
             }}
+            animate={{
+              height: "auto",
+              transition: {
+                type: "spring",
+                bounce: 0,
+                duration: 0.3,
+              },
+            }}
+            exit={{
+              height: 0,
+              transition: {
+                duration: 0.2,
+                ease: "easeIn",
+              },
+            }}
+            key="select-dropdown"
+            className="overflow-hidden origin-top"
           >
-            <motion.ul
+            <ul
               ref={ref}
-              className="appearance-none max-h-50 overflow-y-scroll rounded-lg divide-y-2 divide-border-strong"
+              className="appearance-none max-h-50 overflow-y-scroll rounded-lg divide-y-2 
+              divide-border-strong my-2 overflow-x-hidden"
               style={{
                 scrollbarWidth: "none",
-                overflowX: "hidden",
                 border: "2px solid var(--color-border-strong)",
               }}
             >
               {options.map(function (opt) {
                 return (
-                  <motion.li
+                  <li
                     key={opt.value}
                     aria-disabled={opt.disabled}
-                    variants={optionVariants}
                     className="appearance-none"
                   >
                     <button
@@ -129,20 +123,18 @@ export const Select = forwardRef<
                       type="button"
                       onClick={function () {
                         onValueChange(opt.value);
-                        setOpen(false);
-
                         triggerRef.current?.focus();
                       }}
                       className={`appearance-none hover:bg-layout-raised p-3 py-2.5
-                                   transition-colors capitalize cursor-pointer font-semibold italic
-                                   tracking-wide text-base w-full`}
+                                   transition-colors capitalize cursor-pointer font-semibold 
+                                   italic tracking-wide text-base w-full text-left`}
                     >
                       {opt.label}
                     </button>
-                  </motion.li>
+                  </li>
                 );
               })}
-            </motion.ul>
+            </ul>
           </motion.div>
         )}
       </AnimatePresence>

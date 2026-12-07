@@ -150,7 +150,7 @@ export function Chat() {
   }
 
   return (
-    <section className="h-full max-h-[calc(100vh-12rem)] flex flex-col gap-14 p-4">
+    <section className="h-full max-h-[calc(100dvh-12rem)] flex flex-col gap-14 p-4">
       <motion.section
         ref={wrapperRef}
         className="flex flex-col gap-14 grow overflow-y-scroll relative text-md"

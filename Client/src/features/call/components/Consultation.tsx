@@ -143,7 +143,7 @@ export function Consultation() {
 
   if (callState === "idle") {
     return (
-      <div className="h-screen flex justify-center">
+      <div className="h-dvh flex justify-center">
         <p className="text-text-secondary">No consultation in process ...</p>
       </div>
     );
@@ -154,7 +154,7 @@ export function Consultation() {
       <div>
         <div
           className="max-w-fit mx-auto overflow-x-hidden gap-2 flex flex-col 
-          h-[calc(100vh-40rem)] justify-center"
+          h-[max(16rem,calc(100dvh-40rem))] justify-center"
         >
           <Stack align="center" gap={"sm"}>
             <Spinner />
@@ -196,12 +196,13 @@ export function Consultation() {
         {...remoteControls.controlProps}
         className={cn(
           `flex items-center gap-4 absolute bottom-4 left-1/2 -translate-x-1/2
-            [&>*]:rounded-full transition-all duration-300 ease-in-out`,
+            [&>*]:rounded-full transition-[opacity, translate] duration-300 ease-in-out`,
           remoteControls.visible
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-2",
           "group-hover/remote:opacity-100 group-hover/remote:translate-y-0",
           "group-focus-within/remote:opacity-100 group-focus-within/remote:translate-y-0",
+          "[@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0",
         )}
       >
         {controls.map(function (control, i) {
@@ -239,12 +240,13 @@ export function Consultation() {
           {...localControls.controlProps}
           className={cn(
             `flex items-center gap-2 [&>*]:rounded-full absolute bottom-2 left-1/2
-            -translate-x-1/2 transition-all duration-300 ease-in-out`,
+            -translate-x-1/2 transition-[opacity, translate] duration-300 ease-in-out`,
             localControls.visible
               ? "opacity-100 translate-y-0"
               : "opacity-0 translate-y-2",
             "group-hover/local:opacity-100 group-hover/local:translate-y-0",
             "group-focus-within/local:opacity-100 group-focus-within/local:translate-y-0",
+            "[@media(hover:none)]:opacity-100 [@media(hover:none)]:translate-y-0",
           )}
         >
           <Button

@@ -1,7 +1,6 @@
 import type { MapperProps, Modal } from "@/components/modals/modal-mapper";
+import type { Position } from "@/utils/modal-styles";
 import { create } from "zustand";
-
-type Position = "top" | "bottom" | "center" | "left";
 
 type ModalProps = {
   viewOverlay?: boolean;

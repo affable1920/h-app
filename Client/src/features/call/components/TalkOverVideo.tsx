@@ -97,7 +97,7 @@ export function TalkOverVideo() {
   }
 
   return (
-    <section className="h-screen max-h-[calc(100vh-12rem)] my-12">
+    <section className="h-dvh max-h-[calc(100dvh-12rem)] my-12">
       {callState === "idle" || callState === "ringing-incoming" ? (
         <IdleView
           doctor={doctor}
@@ -108,7 +108,7 @@ export function TalkOverVideo() {
       ) : callState === "ringing-outgoing" ? (
         <div
           className="max-w-fit mx-auto overflow-x-hidden gap-1 flex flex-col 
-        h-[calc(100vh-40rem)] justify-center"
+        h-[max(16rem,calc(100dvh-40rem))] justify-center"
         >
           <p className="text-lg text-text">
             Calling Dr {doctor?.name.split(" ")[0]}

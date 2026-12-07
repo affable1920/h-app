@@ -47,11 +47,6 @@ function ScheduleForm({ doctor }: { doctor: DoctorHttpMinimal }) {
   const [dir, setDir] = useState<1 | -1>(1);
   const [step, setStep] = useState(0);
 
-  /**
-   * The three generic arguments describe form input, resolver context, and validated output.
-   * The resolver performs parsing before your valid submit handler runs.
-   */
-
   const form = useForm<ScheduleFormInput, unknown, ScheduleCreate>({
     resolver: zodResolver(ScheduleCreateSchema),
 
@@ -119,8 +114,6 @@ function ScheduleForm({ doctor }: { doctor: DoctorHttpMinimal }) {
   }
 
   async function submit(data: ScheduleCreate) {
-    console.log(data);
-
     try {
       const created = await create({
         doctorId: doctor.id,
@@ -180,7 +173,7 @@ function ScheduleForm({ doctor }: { doctor: DoctorHttpMinimal }) {
     <section className="p-6 px-8">
       <form onSubmit={form.handleSubmit(submit, handleInvalidSubmit)}>
         <FormProvider {...form}>
-          <AnimatePresence mode="wait" custom={dir}>
+          <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.article
               style={{
                 willChange: "contents",

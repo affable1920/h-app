@@ -1,5 +1,4 @@
-import { motion, useAnimationControls } from "framer-motion";
-import { useCallback, useEffect } from "react";
+import { cn } from "@/utils/utils";
 
 const items = [
   "🫀 Cardiology",
@@ -20,41 +19,9 @@ interface MarqueeProps {
 
 export function Marquee({ direction = "rtl", speed = 25 }: MarqueeProps) {
   const doubled = [...items, ...items];
-  const controls = useAnimationControls();
-
-  const start = useCallback(
-    function start() {
-      controls.start({
-        x: direction === "rtl" ? ["0%", "-50%"] : ["0%", "50%"],
-
-        transition: {
-          duration: speed,
-          ease: "linear",
-          repeat: Infinity,
-        },
-      });
-    },
-    [controls, direction, speed],
-  );
-
-  useEffect(
-    function () {
-      start();
-
-      return function () {
-        controls.stop();
-      };
-    },
-    [start, controls],
-  );
 
   return (
-    <div
-      className="overflow-hidden relative w-full"
-      style={{ userSelect: "none" }}
-      onMouseEnter={controls.stop}
-      onMouseLeave={start}
-    >
+    <div className="group overflow-hidden relative w-full select-none">
       {/* Fade edges */}
       <div
         className="absolute left-0 top-0 h-full w-8 z-10"
@@ -71,16 +38,24 @@ export function Marquee({ direction = "rtl", speed = 25 }: MarqueeProps) {
         }}
       />
 
-      <motion.div animate={controls} className="flex gap-4 w-max">
+      <div
+        className={cn(
+          "flex w-max animate-marquee group-hover:[animation-play-state:paused]",
+          "motion-reduce:animation-none",
+          direction === "ltr" && ["animation-direction:reverse"],
+        )}
+        style={{ animationDuration: `${speed}s` }}
+      >
         {doubled.map((item, i) => (
           <div
             key={i}
-            className="px-5 py-2 rounded-full  bg-layout-50 text-text text-sm font-medium whitespace-nowrap shadow-sm"
+            className="mr-4 px-5 py-2 rounded-full bg-layout-50 text-text text-sm font-medium 
+            whitespace-nowrap shadow-sm"
           >
             {item}
           </div>
         ))}
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -99,3 +99,21 @@ export const APPOINTMENT_STATUSES: Array<AppointmentStatus> = [
 export const APPOINTMENT_STATUSES_SET: Set<string> = new Set(
   APPOINTMENT_STATUSES,
 );
+
+export const SPECIALIZATIONS_WITH_ICONS = {
+  cardiology: "🫀",
+  neurology: "🧠",
+  orthopedics: "🦴",
+  ophthalmology: "👁️",
+  pediatrics: "🧒",
+  dentistry: "🦷",
+  pulmonology: "🫁",
+  radiology: "🩻",
+  psychiatry: "💊",
+} as const;
+
+export function getSpecializationIcon(specialization: string): string {
+  return SPECIALIZATIONS_WITH_ICONS[
+    specialization as keyof typeof SPECIALIZATIONS_WITH_ICONS
+  ];
+}

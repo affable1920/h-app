@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
 
 import useModalStore from "../stores/modal-store";
 import useInjectModalHandlers from "../hooks/use-modal-handlers";
@@ -19,7 +19,6 @@ function Modal() {
   const closeModal = useModalStore((s) => s.closeModal);
 
   const modalRef = useRef<HTMLDivElement | null>(null);
-
   const { pathname: route } = useLocation();
 
   const { variants, stylesConfig } = useMemo(
@@ -61,14 +60,18 @@ function Modal() {
       );
 
       if (el) {
-        el.focus();
+        el.focus({
+          preventScroll: true,
+        });
       } else {
-        modalRef.current?.focus();
+        modalRef.current?.focus({ preventScroll: true });
       }
 
       return function () {
+        // on modal close, focus the element again which opened it, given it's still active
         root.inert = inertInitial;
         document.body.style.overflow = overflowInitial;
+
         if (trigger instanceof HTMLElement && trigger?.isConnected) {
           trigger?.focus();
         }
@@ -85,39 +88,43 @@ function Modal() {
   const ModalElement = currModal ? MODAL_MAPPINGS[currModal] : null;
 
   return createPortal(
-    <AnimatePresence>
-      {!!ModalElement && (
-        <Overlay key={currModal} viewOverlay={modalProps.viewOverlay ?? true}>
-          <motion.div
-            ref={modalRef}
-            style={{
-              overscrollBehavior: "contain",
-            }}
-            id="modal"
-            role="dialog"
-            aria-modal="true"
-            {...(ModalElement.title
-              ? { "aria-labelledby": "modal-title" }
-              : {
-                  "aria-label": ModalElement.label,
-                })}
-            tabIndex={-1}
-            variants={variants}
-            {...{ ...variants }}
-            className={stylesConfig}
-          >
-            {ModalElement.title && (
-              <header id="modal-title" className="text-center my-2 mt-4">
-                <h2 className="text-[13px] font-bold text-stone-300 opacity-85 uppercase">
-                  {ModalElement.title}
-                </h2>
-              </header>
-            )}
-            <ModalElement.element {...modalProps} />
-          </motion.div>
-        </Overlay>
-      )}
-    </AnimatePresence>,
+    <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {!!ModalElement && (
+          <Overlay key={currModal} viewOverlay={modalProps.viewOverlay ?? true}>
+            <motion.div
+              ref={modalRef}
+              style={{
+                overscrollBehavior: "contain",
+              }}
+              id="modal"
+              role="dialog"
+              aria-modal="true"
+              {...(ModalElement.title
+                ? { "aria-labelledby": "modal-title" }
+                : {
+                    "aria-label": ModalElement.label,
+                  })}
+              tabIndex={-1}
+              variants={variants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className={stylesConfig}
+            >
+              {ModalElement.title && (
+                <header id="modal-title" className="text-center my-2 mt-4">
+                  <h2 className="text-[13px] font-bold text-stone-300 opacity-85 uppercase">
+                    {ModalElement.title}
+                  </h2>
+                </header>
+              )}
+              <ModalElement.element {...modalProps} />
+            </motion.div>
+          </Overlay>
+        )}
+      </AnimatePresence>
+    </MotionConfig>,
     portal,
   );
 }

@@ -43,11 +43,9 @@ function DrCardFront({ doctor }: { doctor: DoctorHttpMinimal }) {
         <Stack orientation="V">
           <Stack orientation="V" gap={2}>
             <Stack gap={6} align="center">
-              <Link to={`/app/index/doctors/${doctor.id}`}>
-                <h2 className="line-clamp-1 truncate capitalize text-text-normal">
-                  Dr. {doctor.name}
-                </h2>
-              </Link>
+              <h2 className="line-clamp-1 truncate capitalize text-text-normal">
+                Dr. {doctor.name}
+              </h2>
               <ShieldCheck
                 size={12}
                 data-tooltip={doctor.verified ? "verified" : "not verified"}

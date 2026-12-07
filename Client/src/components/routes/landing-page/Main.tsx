@@ -248,7 +248,7 @@ export function LandingPageMain() {
 
         <article className="flex flex-col gap-2">
           <Marquee />
-          <Divider />
+          <Divider color="secondary" />
         </article>
       </section>
 

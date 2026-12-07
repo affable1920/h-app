@@ -11,7 +11,10 @@ export default function App() {
       function globalSearch(ev: KeyboardEvent) {
         if (ev.ctrlKey && ev.key.toLowerCase() === "k") {
           ev.preventDefault();
-          openModal("search-bar");
+          openModal("search-bar", {
+            position: "search",
+            query: "",
+          });
         }
       }
 

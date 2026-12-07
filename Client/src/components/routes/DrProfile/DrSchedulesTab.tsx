@@ -2,23 +2,15 @@ import { type RecurrenceKind } from "@features/doctor-scheduling/contract/types"
 import { DrScheduleCard } from "@/features/doctor-scheduling/components/DrScheduleCard";
 import { useGetDoctorSchedules } from "@/features/doctor-scheduling/api/queries";
 
-import { useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
-import { AnimatePresence, motion, stagger } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useFilters } from "@/hooks/use-filters";
 import useModalStore from "@/stores/modal-store";
 import type { DoctorProfile } from "@/types/doctors";
 
-import {
-  ArrowDownAZ,
-  ArrowUpAZ,
-  Calendar,
-  Plus,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { Calendar, Plus, SlidersHorizontal, X } from "lucide-react";
 
-import { getClassConfig } from "@components/lib/button/styles";
 import Badge from "@components/ui/Badge";
 import DirectoryLayout from "@components/lib/DirectoryLayout";
 import Pagination from "@components/Pagination";
@@ -27,37 +19,13 @@ import SearchBar from "@components/ui/SearchBar";
 import Spinner from "@components/ui/Spinner";
 import { Stack } from "@components/ui/Stack";
 
-import { createStagger } from "@/utils/motion-variants";
-import { cn, isOneOf, parseNonEmptyString } from "@/utils/utils";
+import { cn } from "@/utils/utils";
 import { statusPresentation } from "@/utils/constants";
-import { createSummaries, type SummaryDefinitionMap } from "@/lib/summarizing";
-import { ViewSummary } from "@/components/ViewSummary";
+import { Popover } from "@/components/lib/button/Popover";
+import { SortPopover } from "@/components/lib/button/SortPopover";
+import { STAGGERED_CHILDREN, STAGGERED_PARENT } from "@/utils/motion-variants";
 
 const recurrences = ["weekly", "monthly", "one-off"];
-
-const summaryDefinitions = {
-  recurrencekind: {
-    key: "recurrencekind",
-    label: "Schedule Type",
-    parse: function (raw) {
-      return isOneOf(raw, recurrences);
-    },
-    priority: 0,
-    color: "blue",
-  },
-  sortcolumn: {
-    key: "sortcolumn",
-    label: "sorted by",
-    parse: parseNonEmptyString,
-  },
-  sortorder: {
-    key: "sortorder",
-    label: "Sort Order",
-    parse(raw) {
-      return isOneOf(raw, ["asc", "desc"]);
-    },
-  },
-} satisfies SummaryDefinitionMap;
 
 export function DrSchedulesTab() {
   const doctor = useOutletContext<DoctorProfile>();
@@ -94,24 +62,7 @@ export function DrSchedulesTab() {
     },
   );
 
-  const viewSummary = Boolean(sortColumn || recurrenceKind);
-
-  const [showOptions, setShowOptions] = useState<"filter" | "sort" | null>(
-    null,
-  );
-
-  const summaries = useMemo(
-    function () {
-      return createSummaries(
-        { sortColumn, sortOrder, recurrenceKind },
-        summaryDefinitions,
-      );
-    },
-    [sortColumn, sortOrder, recurrenceKind],
-  );
-
-  const sortRef = useRef<HTMLDivElement>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [showOptions, setShowOptions] = useState(false);
 
   const { data: { entities: schedules = [], hasNext } = {}, isPending } =
     useGetDoctorSchedules({ pageSize: 4, page, searchQuery });
@@ -122,7 +73,7 @@ export function DrSchedulesTab() {
         <Stack align="center">
           <Button
             onClick={function () {
-              setShowOptions((p) => (p === "filter" ? null : "filter"));
+              setShowOptions((p) => !p);
             }}
             disabled={schedules.length === 0}
             variant="icon"
@@ -130,16 +81,27 @@ export function DrSchedulesTab() {
           >
             <SlidersHorizontal />
           </Button>
-          <Button
-            onClick={function () {
-              setShowOptions((p) => (p === "sort" ? null : "sort"));
-            }}
-            disabled={schedules.length === 0}
-            variant="icon"
-            bg={true}
-          >
-            <ArrowUpAZ />
-          </Button>
+
+          <Popover>
+            <SortPopover
+              columns={[{ label: "Most active", icon: <Calendar size={10} /> }]}
+              sortColumn={sortColumn}
+              sortOrder={sortOrder}
+              reset={function () {
+                resetFilter({
+                  sortColumn: true,
+                  sortOrder: true,
+                });
+              }}
+              setSortColumn={function (col) {
+                setFilter("sortColumn", col);
+              }}
+              setSortOrder={function (order) {
+                setFilter("sortOrder", order);
+              }}
+            />
+          </Popover>
+
           {activeFiltersCount > 0 && (
             <Button
               data-tooltip="clear all"
@@ -149,7 +111,7 @@ export function DrSchedulesTab() {
               type="reset"
               onClick={function () {
                 resetFilter();
-                setShowOptions(null);
+                setShowOptions(false);
               }}
             >
               <X />
@@ -186,158 +148,29 @@ export function DrSchedulesTab() {
             <Plus />
           </Button>
         </Stack>
-
-        <AnimatePresence mode="sync">
-          {showOptions === "sort" && (
-            <motion.div
-              ref={sortRef}
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              onMouseEnter={function () {
-                if (timerRef.current) {
-                  clearTimeout(timerRef.current);
-                }
-              }}
-              onMouseLeave={function () {
-                timerRef.current = setTimeout(function () {
-                  setShowOptions((p) => (p === "sort" ? null : p));
-                }, 300);
-              }}
-              className="absolute top-0 z-10 left-22"
-            >
-              <div
-                className="p-2 bg-layout rounded-lg shadow-lg shadow-black/30 border 
-                      border-border-vivid text-sm space-y-3"
-              >
-                <motion.div
-                  layout
-                  animate={{
-                    justifyContent: sortColumn ? "space-between" : "center",
-                  }}
-                  className="flex items-center border-b border-b-border-vivid p-2 mb-4"
-                >
-                  {sortOrder === "asc" ? (
-                    <motion.button
-                      className={cn(
-                        getClassConfig({ variant: "icon", size: "xs" }),
-                      )}
-                      data-tooltip="sort descending"
-                      disabled={!sortColumn}
-                      onClick={function () {
-                        setFilter("sortOrder", "desc");
-                      }}
-                    >
-                      DESC <ArrowUpAZ />
-                    </motion.button>
-                  ) : (
-                    <motion.button
-                      className={cn(
-                        getClassConfig({ variant: "icon", size: "xs" }),
-                      )}
-                      disabled={!sortColumn}
-                      onClick={function () {
-                        setFilter("sortOrder", "asc");
-                      }}
-                      data-tooltip="sort ascending"
-                    >
-                      ASC <ArrowDownAZ />
-                    </motion.button>
-                  )}
-                  {sortColumn && (
-                    <motion.div
-                      initial={{ y: 4 }}
-                      animate={{ y: 0 }}
-                      exit={{ y: 2 }}
-                      className="flex justify-center"
-                    >
-                      <Button
-                        variant="icon"
-                        size="xs"
-                        color="secondary"
-                        data-tooltip="clear sort"
-                        aria-label="clear sort filters"
-                        onClick={function () {
-                          resetFilter({
-                            sortColumn: true,
-                            sortOrder: true,
-                          });
-                        }}
-                      >
-                        <X />
-                      </Button>
-                    </motion.div>
-                  )}
-                </motion.div>
-                <motion.div
-                  variants={createStagger({ exitDelay: true }).parent}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  className="space-y-2"
-                >
-                  {[{ label: "Most active", icon: Calendar }].map(function ({
-                    label,
-                    icon: Icon,
-                  }) {
-                    return (
-                      <motion.article
-                        variants={createStagger().children}
-                        className="flex items-center justify-between"
-                        key={label}
-                      >
-                        <button
-                          className="appearance-none leading-tight capitalize whitespace-nowrap
-                                      flex items-center gap-2 w-full p-2 justify-between cursor-pointer
-                                      hover:bg-layout-raised rounded-lg transition-colors duration-200 flex-1 min-w-0"
-                          onClick={function () {
-                            setFilter("sortColumn", label);
-                          }}
-                        >
-                          <span className="inline-flex items-center gap-2 shrink-0">
-                            <Icon size={10} />
-                            {label}
-                          </span>
-                        </button>
-                      </motion.article>
-                    );
-                  })}
-                </motion.div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </DirectoryLayout.Header>
 
       <DirectoryLayout.Content>
-        <AnimatePresence mode="wait">
-          {showOptions === "filter" && (
+        <AnimatePresence>
+          {showOptions && (
             <motion.div
-              variants={createStagger({ exitDelay: true }).parent}
+              variants={STAGGERED_PARENT}
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{
-                delayChildren: stagger(0.75, {
-                  startDelay: 0.25,
-                }),
-              }}
             >
               <motion.div
                 initial={{ height: 0 }}
-                animate={{ height: "auto", marginBottom: "24px" }}
+                animate={{ height: "auto", marginBottom: "20px" }}
                 exit={{ height: 0, marginBottom: 0 }}
-                className="flex gap-5 items-center"
+                className="flex items-center"
               >
                 <Stack align="center" gap={10}>
                   {(
                     ["weekly", "monthly", "one-off"] as Array<RecurrenceKind>
                   ).map(function (kind) {
                     return (
-                      <motion.span
-                        key={kind}
-                        variants={createStagger().children}
-                      >
+                      <motion.span key={kind} variants={STAGGERED_CHILDREN}>
                         <Badge
                           as="button"
                           size="xs"
@@ -361,26 +194,30 @@ export function DrSchedulesTab() {
           )}
         </AnimatePresence>
 
-        <ViewSummary showSummary={viewSummary} summaries={summaries} />
-
         {isPending ? (
           <Spinner />
         ) : (
-          <Stack gap={20} orientation="V" md={{ orientation: "H", gap: "md" }}>
-            {schedules.length === 0 ? (
-              <p className="text-center text-md leading-[1.4] text-text-normal">
-                {activeFiltersCount > 0
-                  ? "No schedules match your query."
-                  : "You currently have no schedules. Create one by clicking the plus button above."}
-              </p>
-            ) : (
-              schedules.map(function (s) {
-                return (
-                  <DrScheduleCard key={s.id} doctor={doctor} schedule={s} />
-                );
-              })
-            )}
-          </Stack>
+          <motion.div layout="position">
+            <Stack
+              gap={20}
+              orientation="V"
+              md={{ orientation: "H", gap: "md" }}
+            >
+              {schedules.length === 0 ? (
+                <p className="text-center text-md leading-[1.4] text-text-normal">
+                  {activeFiltersCount > 0
+                    ? "No schedules match your query."
+                    : "You currently have no schedules. Create one by clicking the plus button above."}
+                </p>
+              ) : (
+                schedules.map(function (s) {
+                  return (
+                    <DrScheduleCard key={s.id} doctor={doctor} schedule={s} />
+                  );
+                })
+              )}
+            </Stack>
+          </motion.div>
         )}
       </DirectoryLayout.Content>
 
